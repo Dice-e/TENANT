@@ -12,7 +12,7 @@ Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.1
 | 5 | Invalid input | 400 + messages | Edit form with empty tenant name and amount -6500 showed "Tenant name is required" and "Amount must be greater than zero" under the right fields | Pass (browser; status code not read) |
 | 6 | Nonexistent id | 404 + message | Opened `#record/99999` as `staff`; returned to the list with the banner "Payment record with id 99999 not found" | Pass (browser; status code not read) |
 | 7 | Duplicate reference on create and update | 409; data unchanged | Create: "already used by another record" on the reference field. Update to `DEMO-0001`: same message | Pass (browser) |
-| 8 | 401 with no credentials / wrong password | 401 | Wrong password showed "Wrong username or password", no browser popup. No-credentials case not run | Partly seen |
+| 8 | 401 with no credentials / wrong password | 401 | Wrong password showed "Wrong username or password" in the page, no browser popup. Opening `/api/payment-records` in a new tab with no credentials showed Spring's error page "type=Unauthorized, status=401" and no login popup | Pass (browser) |
 | 9 | DELETE as USER with valid CSRF | 403; record remains | Console call `Tenant.api.remove(7)` as `staff` returned 403 (the same session's POST had succeeded, so the CSRF token was valid). Record-remains check to be confirmed | Pass (403 seen) |
 | 10 | Stored by JPA, fetched in a separate request | same data; console `insert` | Created record reopened from the server; log shows `insert into rent_payment_record` for seeding. Insert line for the new record not yet shown | Partly seen |
 

@@ -59,7 +59,7 @@ Member 1 leads a 15 minute check-in with all six:
 | 5 | Invalid input, 400 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
 | 6 | Nonexistent ID, 404 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
 | 7 | Duplicate on create and update, 409 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
-| 8 | No credentials and wrong password, 401 | Partly: wrong password seen; no-credentials case not run | `docs/evidence/CHECK-RESULTS.md` |
+| 8 | No credentials and wrong password, 401 | Pass (browser): 401 with no credentials and with wrong password | `docs/evidence/CHECK-RESULTS.md` |
 | 9 | DELETE as USER, 403, record remains | Pass: 403 seen via console call | `docs/evidence/CHECK-RESULTS.md` |
 | 10 | Create then fetch separately (JPA stored it) | Partly: create and read-back seen | `docs/evidence/CHECK-RESULTS.md` |
 
