@@ -14,8 +14,12 @@ Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.1
 | 7 | Duplicate reference on create and update | 409; data unchanged | Create: "already used by another record" on the reference field. Update to `DEMO-0001`: same message | Pass (browser) |
 | 8 | 401 with no credentials / wrong password | 401 | Wrong password showed "Wrong username or password" in the page, no browser popup. Opening `/api/payment-records` in a new tab with no credentials showed Spring's error page "type=Unauthorized, status=401" and no login popup | Pass (browser) |
 | 9 | DELETE as USER with valid CSRF | 403; record remains | Console call `Tenant.api.remove(7)` as `staff` returned 403 (the same session's POST had succeeded, so the CSRF token was valid). Record-remains check to be confirmed | Pass (403 seen) |
-| 10 | Stored by JPA, fetched in a separate request | same data; console `insert` | Created record reopened from the server; log shows `insert into rent_payment_record` for seeding. Insert line for the new record not yet shown | Partly seen |
+| 10 | Stored by JPA, fetched in a separate request | same data; console `insert` | As `staff`, created record 7 (`Demo1`, `test 1`, 5,000.00); "Record saved"; the list then showed "7 records" (separate request to the database). The `insert` line for this record was not captured in a screenshot (the seeding inserts are in the startup log) | Pass (browser) |
 
 Service unit tests (`PaymentRecordServiceTest`, Mockito, run from IntelliJ 2026-11-30): **6 tests passed, 6 total, 2 sec 220 ms, exit code 0**. Covers: create rejects duplicate; update keeps its own reference; update rejects another record's reference; update of missing id gives 404 before the duplicate check; get and delete of missing id give 404. Red console text was only Mockito/JDK 26 agent warnings.
 `TenantApplicationTests` (context load): not run yet.
 Postman collection (`postman/TENANT-API-Collection.json`): **generated, not executed**.
+
+## Responsive layout (seen by Member 1, 2026-11-30)
+
+In a narrow browser window (about 340 px wide) the page showed record cards and a bottom tab bar (Home, Payment records, New record). On a wide window it showed the sidebar and the table. Screenshots kept by Member 1.

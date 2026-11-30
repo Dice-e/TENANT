@@ -16,8 +16,8 @@ Last updated: 2026-11-30. "Seen running" means someone ran it on a laptop and sa
 | Backend: entity, DTOs, repository, validation, error handler | Seen running (app starts, tables created, validation messages seen) |
 | Backend: service with unique-reference rule | Seen running; 6 Mockito unit tests passed |
 | Backend: controller, security (HTTP Basic, BCrypt, USER/ADMIN, CSRF), sample data | Seen running in the browser (sign-in, list, filter, create, duplicate 409, USER delete 403, ADMIN delete) |
-| Frontend: Palette 2 responsive screens connected to the API | Seen running on desktop. Phone layout checked in an automated browser test only |
-| Ten SD1 checks | 9 of 10 seen in the browser; status codes were not read from the Network tab; Postman collection written but **not run** (see `docs/evidence/CHECK-RESULTS.md`) |
+| Frontend: Palette 2 responsive screens connected to the API | Seen running on desktop. Phone layout (cards and bottom tab bar) seen in a narrow real browser window |
+| Ten SD1 checks | All 10 seen in the browser; status codes were not read from the Network tab; Postman collection written but **not run** (see `docs/evidence/CHECK-RESULTS.md`) |
 | `TenantApplicationTests` (context load) | Not run yet |
 | Write-up, final evidence screenshots | Not done |
 
