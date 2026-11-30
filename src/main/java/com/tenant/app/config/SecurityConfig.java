@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")      // only ADMIN deletes
                 // The frontend files are public so the sign-in screen can load before anyone signs in.
                 // The API itself (/api/**) stays protected by the last rule.
-                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
                 .anyRequest().authenticated())                                       // everything else
             .httpBasic(Customizer.withDefaults())
             // CSRF stays ENABLED. Write requests (POST, PUT, DELETE) need a valid token.
