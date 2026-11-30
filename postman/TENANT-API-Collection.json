@@ -1,0 +1,803 @@
+{
+  "info": {
+    "name": "TENANT API checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated; first run showed 403 on writes (token not sent). Revised: request 0 saves the token from Set-Cookie. Before running: Cookies > Clear all cookies, then send request 0, then run the collection."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "xsrf",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Get CSRF cookie (run first, as staff)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/me",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "// Save the XSRF-TOKEN value from the Set-Cookie header (works without the cookie allowlist).",
+              "pm.response.headers.each(h => { if (h.key.toLowerCase() === 'set-cookie') { const m = /XSRF-TOKEN=([^;]+)/.exec(h.value); if (m) { pm.collectionVariables.set('xsrf', m[1]); console.log('saved xsrf token'); } } });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Create valid record",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 1000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"PM-001\"\n}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2a. List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2b. Get by id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2c. Filter by unit",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records?unitNumber=9Z",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Update, same reference",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 2000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"PM-001\"\n}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Invalid input",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": -5,\n  \"referenceNumber\": \"PM-002\"\n}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Nonexistent id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/99999",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7a. Duplicate on create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 1000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"PM-001\"\n}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7b. Duplicate on update (DEMO-0001)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 1000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"DEMO-0001\"\n}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8a. No credentials",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8b. Wrong password",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "wrong"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. DELETE as USER (valid CSRF)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Fetch again (stored by JPA)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "staff"
+            },
+            {
+              "key": "password",
+              "value": "staff123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4a. DELETE as ADMIN (get cookie first with 0 as admin if needed)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin"
+            },
+            {
+              "key": "password",
+              "value": "admin123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4b. Get deleted record",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/{{id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin"
+            },
+            {
+              "key": "password",
+              "value": "admin123"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
