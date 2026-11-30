@@ -67,7 +67,7 @@ Fill in only the method that was proven to work:
 |---|---|
 | Method chosen (cookie token or token endpoint) | Cookie token: server sets cookie `XSRF-TOKEN`; the client copies it into header `X-XSRF-TOKEN` on POST, PUT, DELETE |
 | Why this one | Works with plain JavaScript and Postman without an extra endpoint |
-| Steps for Postman (numbered, exact) | NOT TESTED. 1) Run request `0. Get CSRF cookie` as staff. 2) The collection's pre-request script copies cookie `XSRF-TOKEN` into header `X-XSRF-TOKEN`. 3) Send the write request |
+| Steps for Postman (numbered, exact) | TESTED 2026-11-30. 1) Cookies > Clear all cookies. 2) Send `0. Get CSRF cookie`; its test script saves the token from the `Set-Cookie` header. 3) Each write request's pre-request script adds header `X-XSRF-TOKEN`; Postman sends the cookie itself. 4) Run the collection. Reading the cookie with `pm.cookies` alone failed in the first run |
 | Steps for the browser frontend | `api.js` reads the cookie and sends the header automatically. Tested: POST as staff returned a saved record; DELETE as staff returned 403 |
 | Steps for curl (if any) | Not written |
 | Date tested and by whom | 2026-11-30, Member 1 (browser only) |

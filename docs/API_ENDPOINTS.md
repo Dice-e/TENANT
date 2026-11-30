@@ -1,7 +1,7 @@
 # API Endpoints
 
 Owner: Member 4. Base URL `http://localhost:8080`. All endpoints need HTTP Basic credentials.
-Status column: **tested** = seen working in the browser against the running app on 2026-11-30. **not run** = written but not yet executed.
+Status column: **tested** = seen working against the running app on 2026-11-30 (browser, and Postman 16 of 16 passed). Rows marked "not run" in the table below were later covered by the Postman run: 400, 404, 200 on update and 204 on delete all returned the expected status.
 
 | Method | Path | Role | Success | Errors | Status |
 |---|---|---|---|---|---|

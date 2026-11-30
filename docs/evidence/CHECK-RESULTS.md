@@ -18,7 +18,11 @@ Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.1
 
 Service unit tests (`PaymentRecordServiceTest`, Mockito, run from IntelliJ 2026-11-30): **6 tests passed, 6 total, 2 sec 220 ms, exit code 0**. Covers: create rejects duplicate; update keeps its own reference; update rejects another record's reference; update of missing id gives 404 before the duplicate check; get and delete of missing id give 404. Red console text was only Mockito/JDK 26 agent warnings.
 `TenantApplicationTests` (context load): not run yet.
-Postman collection (`postman/TENANT-API-Collection.json`): **generated, not executed**.
+Postman collection (`postman/TENANT-API-Collection.json`), run with Postman Collection Runner on 2026-11-30 at 10:09 against the freshly restarted app: **16 requests, Passed 16, Failed 0, Errors 0** (4 s 473 ms, average response 207 ms). The Console showed `X-XSRF-TOKEN header added` before each write request, so the 403 on request 9 (DELETE as `staff`) is a role refusal, not a missing token.
+
+History, kept honestly: the first runs (7 passed, 9 failed) returned 403 on every write because the script could not read the cookie; the passing 403 shown for request 9 in that run was **not** valid evidence for that reason. The script was changed to save the token from the `Set-Cookie` header of request 0, and the full run then passed.
+
+Status codes confirmed by the Postman run: create 201; list, get, filter, update 200; invalid input 400; nonexistent id 404; duplicate create and update 409; no credentials and wrong password 401; DELETE as USER 403; fetch after create 200; DELETE as ADMIN 204; get deleted record 404. Screenshots: Runner summary and the Console, kept by Member 1.
 
 ## Responsive layout (seen by Member 1, 2026-11-30)
 
