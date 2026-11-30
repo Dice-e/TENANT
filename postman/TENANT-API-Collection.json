@@ -2,7 +2,7 @@
   "info": {
     "name": "TENANT API checks",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated, NOT yet executed in Postman. Run '0. Get CSRF cookie' first; it stores the XSRF-TOKEN cookie, which the pre-request scripts copy into the X-XSRF-TOKEN header. The cookie method was proven in the browser only."
+    "description": "Generated; first run showed 403 on writes (token not sent). Revised: request 0 saves the token from Set-Cookie. Before running: Cookies > Clear all cookies, then send request 0, then run the collection."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "id",
+      "value": ""
+    },
+    {
+      "key": "xsrf",
       "value": ""
     }
   ],
@@ -50,7 +54,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "// Save the XSRF-TOKEN value from the Set-Cookie header (works without the cookie allowlist).",
+              "pm.response.headers.each(h => { if (h.key.toLowerCase() === 'set-cookie') { const m = /XSRF-TOKEN=([^;]+)/.exec(h.value); if (m) { pm.collectionVariables.set('xsrf', m[1]); console.log('saved xsrf token'); } } });"
             ]
           }
         }
@@ -99,8 +105,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -282,8 +291,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -341,8 +353,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -441,8 +456,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -500,8 +518,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -623,8 +644,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
@@ -715,8 +739,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const t = pm.cookies.get('XSRF-TOKEN');",
-              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); } else { console.warn('No XSRF-TOKEN cookie: run \"0. Get CSRF cookie\" first'); }"
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
             ]
           }
         },
