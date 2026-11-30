@@ -18,7 +18,7 @@ Last updated: 2026-11-30. "Seen running" means someone ran it on a laptop and sa
 | Backend: controller, security (HTTP Basic, BCrypt, USER/ADMIN, CSRF), sample data | Seen running in the browser (sign-in, list, filter, create, duplicate 409, USER delete 403, ADMIN delete) |
 | Frontend: Palette 2 responsive screens connected to the API | Seen running on desktop. Phone layout (cards and bottom tab bar) seen in a narrow real browser window |
 | Ten SD1 checks | All 10 seen in the browser, and the Postman collection passed 16 of 16 requests with real status codes (see `docs/evidence/CHECK-RESULTS.md`) |
-| `TenantApplicationTests` (context load) | Not run yet |
+| `TenantApplicationTests` (context load) | Run: context started, exit code 0 |
 | Write-up, final evidence screenshots | Not done |
 
 The code for the service, controller, security and validation parts was written by Member 1 with Claude (see `docs/AI_USE_DISCLOSURE.md`). It is on branch `feature/member-01-complete-backend` (PR #38) until merged into `develop`.
