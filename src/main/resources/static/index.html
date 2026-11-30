@@ -4,34 +4,161 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TENANT · Payment Records</title>
+    <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/tenant.css">
 </head>
 <body>
 <header class="band">
-    <h1>TENANT</h1>
-    <p>Sampaguita Apartments · Payment records</p>
+    <div class="band-row">
+        <div>
+            <h1>TENANT</h1>
+            <p>Sampaguita Apartments · Payment records</p>
+        </div>
+        <div class="who" id="who" hidden>
+            <span id="who-text"></span>
+            <button class="btn secondary small" type="button" id="signout">Sign out</button>
+        </div>
+    </div>
 </header>
 
 <div class="shell">
     <nav class="nav" aria-label="Main">
-        <a class="nav-link" href="#home" aria-current="page">Home</a>
-        <a class="nav-link" href="#records">Payment records</a>
-        <a class="nav-link" href="#new">New record</a>
+        <a class="nav-link" href="#home" data-page="home">Home</a>
+        <a class="nav-link" href="#records" data-page="records">Payment records</a>
+        <a class="nav-link" href="#new" data-page="new">New record</a>
     </nav>
 
-    <main class="page">
-        <section class="card">
-            <h2>Payment record</h2>
-            <p class="muted">Demo record only. Not an official receipt.</p>
-            <p>
-                <span class="chip ok">Record saved</span>
-                <span class="chip err">Example error</span>
+    <main class="page" id="main">
+        <div id="msg" class="alert" role="status" aria-live="polite" hidden></div>
+
+        <!-- Sign in -->
+        <section class="card view" id="view-signin" hidden>
+            <h2 tabindex="-1">Sign in</h2>
+            <p class="muted">Sign in to view and manage payment records. Demo accounts are listed in the README.</p>
+            <form id="signin-form" novalidate>
+                <div class="field">
+                    <label for="si-username">Username</label>
+                    <input id="si-username" name="username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="si-password">Password</label>
+                    <input id="si-password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn" type="submit">Sign in</button>
+            </form>
+        </section>
+
+        <!-- Home -->
+        <section class="card view" id="view-home" hidden>
+            <h2 tabindex="-1">Home</h2>
+            <p>TENANT keeps rent payment <strong>records</strong> for Sampaguita Apartments, a fictional demo organization.</p>
+            <p class="muted">It is a record keeper only. It does not process payments or move money, and a saved record is not an official receipt.</p>
+            <p class="actions">
+                <a class="btn" href="#records">View payment records</a>
+                <a class="btn secondary" href="#new">Add a record</a>
             </p>
-            <button class="btn" type="button">Record payment</button>
+        </section>
+
+        <!-- Records list -->
+        <section class="view" id="view-records" hidden>
+            <div class="card">
+                <h2 tabindex="-1">Payment records</h2>
+                <form class="toolbar" id="filter-form" novalidate>
+                    <div class="field grow">
+                        <label for="filter-unit">Filter by unit number</label>
+                        <input id="filter-unit" name="unit" placeholder="For example 3B">
+                    </div>
+                    <button class="btn secondary" type="submit">Filter</button>
+                    <button class="btn secondary" type="button" id="filter-clear">Clear</button>
+                </form>
+                <div id="records-state" class="state" role="status" aria-live="polite"></div>
+                <div class="rec-table-wrap" id="records-table-wrap" hidden>
+                    <table class="rec-table">
+                        <caption class="sr-only">Payment records</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Reference</th>
+                                <th scope="col">Tenant</th>
+                                <th scope="col">Unit</th>
+                                <th scope="col" class="num">Amount</th>
+                                <th scope="col">Date</th>
+                                <th scope="col"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-body"></tbody>
+                    </table>
+                </div>
+                <ul class="rec-cards" id="records-cards" hidden></ul>
+            </div>
+        </section>
+
+        <!-- Create and edit -->
+        <section class="card view" id="view-form" hidden>
+            <h2 tabindex="-1" id="form-title">New record</h2>
+            <form id="record-form" novalidate>
+                <p class="alert err" id="form-error" role="alert" hidden></p>
+                <div class="field">
+                    <label for="f-tenantName">Tenant name</label>
+                    <input id="f-tenantName" name="tenantName" autocomplete="off" aria-describedby="e-tenantName">
+                    <p class="field-error" id="e-tenantName" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label for="f-unitNumber">Unit number</label>
+                    <input id="f-unitNumber" name="unitNumber" autocomplete="off" aria-describedby="e-unitNumber">
+                    <p class="field-error" id="e-unitNumber" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label for="f-amount">Amount (PHP)</label>
+                    <input id="f-amount" name="amount" type="number" step="0.01" inputmode="decimal" aria-describedby="e-amount">
+                    <p class="field-error" id="e-amount" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label for="f-paymentDate">Payment date</label>
+                    <input id="f-paymentDate" name="paymentDate" type="date" aria-describedby="e-paymentDate">
+                    <p class="field-error" id="e-paymentDate" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label for="f-referenceNumber">Reference number</label>
+                    <input id="f-referenceNumber" name="referenceNumber" autocomplete="off" aria-describedby="e-referenceNumber">
+                    <p class="field-error" id="e-referenceNumber" role="alert"></p>
+                </div>
+                <p class="actions">
+                    <button class="btn" type="submit" id="form-submit">Save record</button>
+                    <a class="btn secondary" href="#records">Cancel</a>
+                </p>
+            </form>
+        </section>
+
+        <!-- Record details (receipt-style) -->
+        <section class="card view" id="view-detail" hidden>
+            <h2 tabindex="-1">Payment record</h2>
+            <p class="muted">A saved record. Not an official receipt.</p>
+            <dl class="receipt" id="detail-list"></dl>
+            <p class="actions">
+                <a class="btn" id="detail-edit" href="#records">Edit</a>
+                <a class="btn secondary" href="#records">Back to records</a>
+                <button class="btn danger" type="button" id="detail-delete" hidden>Delete</button>
+            </p>
         </section>
     </main>
 </div>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Delete this record?</h2>
+        <p id="confirm-text"></p>
+        <p class="actions">
+            <button class="btn secondary" value="cancel">Cancel</button>
+            <button class="btn danger" value="yes">Delete record</button>
+        </p>
+    </form>
+</dialog>
+
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

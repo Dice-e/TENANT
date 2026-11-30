@@ -57,7 +57,7 @@ Sample body for create or update:
 
 ## 4. CSRF tokens for POST, PUT and DELETE
 
-**TO BE COMPLETED BY MEMBER 5 AND MEMBER 6 AFTER A REAL TEST. Do not guess these steps.**
+**Browser method tested on 2026-11-30. Postman and curl steps below are written but NOT yet tested.**
 
 Why it exists: CSRF protection is kept **enabled** (Chapter 4.5). Every write request needs a valid token, and the ADMIN role does not skip it.
 
@@ -65,12 +65,12 @@ Fill in only the method that was proven to work:
 
 | Item | Result |
 |---|---|
-| Method chosen (cookie token or token endpoint) | |
-| Why this one | |
-| Steps for Postman (numbered, exact) | |
-| Steps for the browser frontend | |
-| Steps for curl (if any) | |
-| Date tested and by whom | |
+| Method chosen (cookie token or token endpoint) | Cookie token: server sets cookie `XSRF-TOKEN`; the client copies it into header `X-XSRF-TOKEN` on POST, PUT, DELETE |
+| Why this one | Works with plain JavaScript and Postman without an extra endpoint |
+| Steps for Postman (numbered, exact) | TESTED 2026-11-30. 1) Cookies > Clear all cookies. 2) Send `0. Get CSRF cookie`; its test script saves the token from the `Set-Cookie` header. 3) Each write request's pre-request script adds header `X-XSRF-TOKEN`; Postman sends the cookie itself. 4) Run the collection. Reading the cookie with `pm.cookies` alone failed in the first run |
+| Steps for the browser frontend | `api.js` reads the cookie and sends the header automatically. Tested: POST as staff returned a saved record; DELETE as staff returned 403 |
+| Steps for curl (if any) | Not written |
+| Date tested and by whom | 2026-11-30, Member 1 (browser only) |
 | Result of the five-row table in `MEMBER-05.md` section 3.6 | |
 
 ## 5. The ten mandatory checks

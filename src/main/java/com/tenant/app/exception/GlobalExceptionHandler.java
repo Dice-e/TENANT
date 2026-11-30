@@ -5,9 +5,11 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * One class that turns exceptions into HTTP responses for ALL controllers.
@@ -38,5 +40,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateReferenceException.class)
     public ResponseEntity<String> handleDuplicate(DuplicateReferenceException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage()); // 409
+    }
+
+    // A missing or malformed JSON body (for example "paymentDate": "abc") would otherwise give a vague 400.
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleUnreadable(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest().body(Map.of("request",
+                "Request body is missing or malformed. Check the JSON and the date format (YYYY-MM-DD)."));
+    }
+
+    // For example GET /api/payment-records/abc : the id must be a number.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest().body(Map.of(ex.getName(), "Invalid value: " + ex.getValue()));
     }
 }
