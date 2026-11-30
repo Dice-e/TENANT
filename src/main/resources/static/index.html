@@ -27,7 +27,7 @@
     <nav class="nav" aria-label="Main">
         <a class="nav-link" href="#home" data-page="home">Home</a>
         <a class="nav-link" href="#records" data-page="records">Payment records</a>
-        <a class="nav-link" href="#new" data-page="new">New record</a>
+        <a class="nav-link staff-only" href="#new" data-page="new">New record</a>
     </nav>
 
     <main class="page" id="main">
@@ -36,7 +36,7 @@
         <!-- Sign in -->
         <section class="card view" id="view-signin" hidden>
             <h2 tabindex="-1">Sign in</h2>
-            <p class="muted">Sign in to view and manage payment records. Demo accounts are listed in the README.</p>
+            <p class="muted">Staff sign in with a username and password. Tenants sign in with their <strong>name</strong> as the username and their <strong>room number</strong> as the password, and can only view their own records. Demo accounts are listed in the README.</p>
             <form id="signin-form" novalidate>
                 <div class="field">
                     <label for="si-username">Username</label>
@@ -57,7 +57,7 @@
             <p class="muted">It is a record keeper only. It does not process payments or move money, and a saved record is not an official receipt.</p>
             <p class="actions">
                 <a class="btn" href="#records">View payment records</a>
-                <a class="btn secondary" href="#new">Add a record</a>
+                <a class="btn secondary staff-only" href="#new">Add a record</a>
             </p>
         </section>
 
@@ -65,7 +65,7 @@
         <section class="view" id="view-records" hidden>
             <div class="card">
                 <h2 tabindex="-1">Payment records</h2>
-                <form class="toolbar" id="filter-form" novalidate>
+                <form class="toolbar staff-only" id="filter-form" novalidate>
                     <div class="field grow">
                         <label for="filter-unit">Filter by unit number</label>
                         <input id="filter-unit" name="unit" placeholder="For example 3B">
@@ -84,6 +84,7 @@
                                 <th scope="col">Unit</th>
                                 <th scope="col" class="num">Amount</th>
                                 <th scope="col">Date</th>
+                                <th scope="col">Due date</th>
                                 <th scope="col"><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
@@ -124,6 +125,11 @@
                     <input id="f-referenceNumber" name="referenceNumber" autocomplete="off" aria-describedby="e-referenceNumber">
                     <p class="field-error" id="e-referenceNumber" role="alert"></p>
                 </div>
+                <div class="field">
+                    <label for="f-dueDate">Next due date (optional)</label>
+                    <input id="f-dueDate" name="dueDate" type="date" aria-describedby="e-dueDate">
+                    <p class="field-error" id="e-dueDate" role="alert"></p>
+                </div>
                 <p class="actions">
                     <button class="btn" type="submit" id="form-submit">Save record</button>
                     <a class="btn secondary" href="#records">Cancel</a>
@@ -137,7 +143,7 @@
             <p class="muted">A saved record. Not an official receipt.</p>
             <dl class="receipt" id="detail-list"></dl>
             <p class="actions">
-                <a class="btn" id="detail-edit" href="#records">Edit</a>
+                <a class="btn staff-only" id="detail-edit" href="#records">Edit</a>
                 <a class="btn secondary" href="#records">Back to records</a>
                 <button class="btn danger" type="button" id="detail-delete" hidden>Delete</button>
             </p>

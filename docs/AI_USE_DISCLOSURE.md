@@ -17,6 +17,7 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 | Documentation drafts | Wrote first drafts of README, `CLAUDE.md`, scope, architecture, GitHub workflow, tracker, six member guides, setup, testing, defense and checklist documents | Member 1 (fill in what was changed) |
 | Backend code | Wrote the service (update, get, delete, duplicate rule), seeders, controller, security configuration, validation annotations and extra error handlers; extended Members 2, 3 and 6 files | Member 1 (ran the app; see section 4) |
 | Frontend code | Wrote the Palette 2 HTML, CSS and JavaScript connected to the API | Member 1 (used it in the browser) |
+| Tenant sign-in and due date (added after the first review) | Wrote the optional `dueDate`, the read-only TENANT role (name and room number sign-in, scoped to its own name and room), the frontend changes, tests and Postman requests | Member 1 (not yet compiled or run with Spring; see `docs/evidence/CHECK-RESULTS.md`) |
 | Test ideas and Postman collection | Wrote the Mockito service tests and the Postman collection | Mockito tests run by Member 1 (6 passed); Postman collection not yet run |
 | Debugging | Fixed a test race and a missing-file 401 (`/error` was not permitted) | Member 1 |
 

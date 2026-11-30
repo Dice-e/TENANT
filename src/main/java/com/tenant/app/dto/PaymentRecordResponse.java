@@ -9,4 +9,5 @@ public record PaymentRecordResponse(
         String unitNumber,
         BigDecimal amount,
         LocalDate paymentDate,
-        String referenceNumber) { }
+        String referenceNumber,
+        LocalDate dueDate) { }

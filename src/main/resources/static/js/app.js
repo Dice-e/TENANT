@@ -5,7 +5,7 @@
     const { el, money, date, message, clearMessage, confirmDelete } = T.ui;
     const $ = id => document.getElementById(id);
     const VIEWS = ['signin', 'home', 'records', 'form', 'detail'];
-    const FIELDS = ['tenantName', 'unitNumber', 'amount', 'paymentDate', 'referenceNumber'];
+    const FIELDS = ['tenantName', 'unitNumber', 'amount', 'paymentDate', 'referenceNumber', 'dueDate'];
 
     let unitFilter = '';
     let loadToken = 0;       // ignores answers from older, slower requests
@@ -25,6 +25,8 @@
         const signedIn = T.auth.isSignedIn();
         $('who').hidden = !signedIn;
         if (signedIn) $('who-text').textContent = 'Signed in as ' + T.auth.me().username + ' (' + T.auth.me().role + ')';
+        // Tenants are read-only: hide the write controls. Hiding is a convenience; the server enforces it.
+        document.querySelectorAll('.staff-only').forEach(node => { node.hidden = signedIn && T.auth.isTenant(); });
     }
 
     /** One place decides what each failure looks like on screen. */
@@ -69,10 +71,8 @@
         return el('a', { className: 'btn secondary small', href, 'aria-label': label + ' ' + record.referenceNumber, text: label });
     }
     function actionButtons(record) {
-        const buttons = [
-            viewButton('View', '#record/' + record.id, record),
-            viewButton('Edit', '#edit/' + record.id, record),
-        ];
+        const buttons = [viewButton('View', '#record/' + record.id, record)];
+        if (!T.auth.isTenant()) buttons.push(viewButton('Edit', '#edit/' + record.id, record));
         if (T.auth.isAdmin()) {
             buttons.push(el('button', {
                 className: 'btn danger small', type: 'button',
@@ -126,12 +126,14 @@
                 el('td', { text: record.unitNumber }),
                 el('td', { className: 'num', text: money(record.amount) }),
                 el('td', { text: date(record.paymentDate) }),
+                el('td', { text: record.dueDate ? date(record.dueDate) : '—' }),
                 el('td', {}, el('div', { className: 'row-actions' }, actionButtons(record)))));
             cards.append(el('li', { className: 'rec-card' },
                 el('h3', { text: record.referenceNumber }),
                 el('p', { text: record.tenantName + ' · Unit ' + record.unitNumber }),
                 el('p', { className: 'amount', text: money(record.amount) }),
                 el('p', { className: 'muted', text: date(record.paymentDate) }),
+                el('p', { className: 'muted', text: 'Next due: ' + (record.dueDate ? date(record.dueDate) : 'not set') }),
                 el('div', { className: 'actions' }, actionButtons(record))));
         });
         $('records-table-wrap').hidden = false;
@@ -199,6 +201,7 @@
             amount: amount === '' ? null : Number(amount),
             paymentDate: text('paymentDate') || null,
             referenceNumber: text('referenceNumber'),
+            dueDate: text('dueDate') || null,
         };
     }
 
@@ -268,7 +271,8 @@
                 row('Tenant', record.tenantName),
                 row('Unit', record.unitNumber),
                 row('Amount', money(record.amount), 'amount'),
-                row('Payment date', date(record.paymentDate)));
+                row('Payment date', date(record.paymentDate)),
+                row('Next due date', record.dueDate ? date(record.dueDate) : 'Not set'));
             $('detail-edit').href = '#edit/' + record.id;
             $('detail-delete').hidden = !T.auth.isAdmin();   // the server still enforces ADMIN-only
         } catch (error) {
@@ -299,8 +303,8 @@
         const [page, arg] = (location.hash.replace(/^#/, '') || 'home').split('/');
         switch (page) {
             case 'records': showRecords(); break;
-            case 'new': showForm(null); break;
-            case 'edit': showForm(arg); break;
+            case 'new': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(null); break;
+            case 'edit': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(arg); break;
             case 'record': showDetail(arg); break;
             default: show('home', 'home');
         }

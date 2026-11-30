@@ -7,7 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Creates the two DEMO accounts at every start (H2 is in memory). The passwords are demo-only,
+ * Creates the DEMO accounts (staff, admin and two tenants) at every start (H2 is in memory). The passwords are demo-only,
  * localhost-only, and are encoded here, so no hash is kept in source or configuration.
  */
 @Component
@@ -28,6 +28,14 @@ public class DemoAccountSeeder implements CommandLineRunner {
         }
         if (repository.findByUsername("admin").isEmpty()) {
             repository.save(new AppUser("admin", encoder.encode("admin123"), "ADMIN"));
+        }
+        // Demo TENANT accounts: the username is the tenant's name and the password is the room number.
+        // That is easy to guess, so it is only acceptable for a localhost demo with read-only access to one room.
+        if (repository.findByUsername("Demo Tenant A").isEmpty()) {
+            repository.save(new AppUser("Demo Tenant A", encoder.encode("1A"), "TENANT", "1A"));
+        }
+        if (repository.findByUsername("Demo Tenant D").isEmpty()) {
+            repository.save(new AppUser("Demo Tenant D", encoder.encode("3B"), "TENANT", "3B"));
         }
     }
 }

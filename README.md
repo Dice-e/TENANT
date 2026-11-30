@@ -41,12 +41,16 @@ Java 17, Spring Boot 3.x, Maven, Spring Data JPA, Spring Security (HTTP Basic, B
 |---|---|---|---|
 | `staff` | `staff123` | USER | No |
 | `admin` | `admin123` | ADMIN | Yes |
+| `Demo Tenant A` | `1A` | TENANT (unit 1A) | No |
+| `Demo Tenant D` | `3B` | TENANT (unit 3B) | No |
+
+A TENANT signs in with their **name** as the username and their **room number** as the password. A tenant can only **view** records that carry their own name and room, and sees the next due date. Tenants cannot create, edit or delete. This is a deliberately weak demo credential (a room number is easy to guess), accepted by the teacher for a localhost demo with read-only access; it is not suitable for real use.
 
 These are invented demo credentials for localhost only. Never reuse them anywhere real.
 
 ## Sample data and data loss
 
-The database is H2 **in memory**. When you stop the app, **all data is lost**. On every start, the seeding code recreates the two demo accounts and a few invented sample records (labeled demo data). To reset, stop and start the app.
+The database is H2 **in memory**. When you stop the app, **all data is lost**. On every start, the seeding code recreates the four demo accounts and a few invented sample records (labeled demo data). To reset, stop and start the app.
 
 ## API at a glance
 

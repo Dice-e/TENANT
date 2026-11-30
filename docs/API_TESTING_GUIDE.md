@@ -15,6 +15,8 @@ Owner: Member 6, with Member 5 for the CSRF steps.
 |---|---|---|
 | `staff` | `staff123` | USER |
 | `admin` | `admin123` | ADMIN |
+| `Demo Tenant A` | `1A` | TENANT (read-only, own name and room only) |
+| `Demo Tenant D` | `3B` | TENANT (read-only, own name and room only) |
 
 ## 2. Sending requests
 
