@@ -1,0 +1,20 @@
+# The ten SD1 checks: results
+
+Rule: only mark Pass for what was actually seen. "Browser" means the Palette 2 page on `localhost:8080` calling the real API. Screenshots are kept by Member 1 (not in the repo yet).
+Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.15).
+
+| # | Check | Expected | Actual (what was seen) | Result |
+|---|---|---|---|---|
+| 1 | Create a valid record | 201 + generated id | "Record saved", new record opened as `#record/7` (id 7) | Pass (browser; status code not read) |
+| 2 | List, get by id, filter | 200 + matching data | 6 sample records listed; detail page opened; filter `3B` returned DEMO-0004 and DEMO-0005 | Pass (browser) |
+| 3 | Update; unchanged reference stays valid | 200; GET shows change | Edit form loaded with saved values; save with unchanged reference not yet confirmed | Not confirmed |
+| 4 | Delete as ADMIN, then GET gives 404 | 204; then 404 | "Record deleted." and list back to 6 records; 404 on the deleted id not yet seen | Partly seen |
+| 5 | Invalid input | 400 + messages | Not run | Not run |
+| 6 | Nonexistent id | 404 + message | Not run | Not run |
+| 7 | Duplicate reference on create and update | 409; data unchanged | Create: "already used by another record" on the reference field. Update to `DEMO-0001`: same message | Pass (browser) |
+| 8 | 401 with no credentials / wrong password | 401 | Wrong password showed "Wrong username or password", no browser popup. No-credentials case not run | Partly seen |
+| 9 | DELETE as USER with valid CSRF | 403; record remains | Console call `Tenant.api.remove(7)` as `staff` returned 403 (the same session's POST had succeeded, so the CSRF token was valid). Record-remains check to be confirmed | Pass (403 seen) |
+| 10 | Stored by JPA, fetched in a separate request | same data; console `insert` | Created record reopened from the server; log shows `insert into rent_payment_record` for seeding. Insert line for the new record not yet shown | Partly seen |
+
+`mvn test` (Mockito service tests): **not run yet**.
+Postman collection (`postman/TENANT-API-Collection.json`): **generated, not executed**.

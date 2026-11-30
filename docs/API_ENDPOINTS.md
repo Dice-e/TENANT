@@ -1,0 +1,45 @@
+# API Endpoints
+
+Owner: Member 4. Base URL `http://localhost:8080`. All endpoints need HTTP Basic credentials.
+Status column: **tested** = seen working in the browser against the running app on 2026-11-30. **not run** = written but not yet executed.
+
+| Method | Path | Role | Success | Errors | Status |
+|---|---|---|---|---|---|
+| GET | `/api/payment-records` | USER, ADMIN | 200 list | 401 | tested (list shown in browser) |
+| GET | `/api/payment-records?unitNumber=3B` | USER, ADMIN | 200 filtered list | 401 | tested (2 records for 3B) |
+| GET | `/api/payment-records/{id}` | USER, ADMIN | 200 | 401, 404 | tested (detail page); 404 not run |
+| POST | `/api/payment-records` | USER, ADMIN | 201 + generated id | 400, 401, 403 (CSRF), 409 | 201 and 409 tested; 400 not run |
+| PUT | `/api/payment-records/{id}` | USER, ADMIN | 200 | 400, 401, 403 (CSRF), 404, 409 | 409 tested; 200 own-reference not confirmed |
+| DELETE | `/api/payment-records/{id}` | ADMIN only | 204 | 401, 403, 404 | USER 403 tested; ADMIN delete tested in browser |
+| GET | `/api/me` | USER, ADMIN | 200 `{username, role}` | 401 | tested (used by sign-in) |
+
+## Request body (POST and PUT)
+
+```json
+{
+  "tenantName": "Demo Tenant A",
+  "unitNumber": "3B",
+  "amount": 7500.00,
+  "paymentDate": "2026-11-30",
+  "referenceNumber": "DEMO-1001"
+}
+```
+`id` is never sent; the database generates it.
+
+## Response body (record)
+
+```json
+{ "id": 7, "tenantName": "Demo Tenant A", "unitNumber": "3B", "amount": 7500.00, "paymentDate": "2026-11-30", "referenceNumber": "DEMO-1001" }
+```
+
+## Error bodies
+
+| Status | Format | Example |
+|---|---|---|
+| 400 | JSON map field to message | `{"tenantName":"Tenant name is required"}` |
+| 404 | plain text | `Payment record not found with id 99999` (exact wording: see `GlobalExceptionHandler`) |
+| 409 | plain text | `Reference number 'DEMO-0001' is already used by another record` (seen in the browser) |
+| 401, 403 | produced by Spring Security before the controller; not this format | |
+
+## Write requests need a CSRF token
+See section 4 of `API_TESTING_GUIDE.md`.
