@@ -16,5 +16,6 @@ Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.1
 | 9 | DELETE as USER with valid CSRF | 403; record remains | Console call `Tenant.api.remove(7)` as `staff` returned 403 (the same session's POST had succeeded, so the CSRF token was valid). Record-remains check to be confirmed | Pass (403 seen) |
 | 10 | Stored by JPA, fetched in a separate request | same data; console `insert` | Created record reopened from the server; log shows `insert into rent_payment_record` for seeding. Insert line for the new record not yet shown | Partly seen |
 
-`mvn test` (Mockito service tests): **not run yet**.
+Service unit tests (`PaymentRecordServiceTest`, Mockito, run from IntelliJ 2026-11-30): **6 tests passed, 6 total, 2 sec 220 ms, exit code 0**. Covers: create rejects duplicate; update keeps its own reference; update rejects another record's reference; update of missing id gives 404 before the duplicate check; get and delete of missing id give 404. Red console text was only Mockito/JDK 26 agent warnings.
+`TenantApplicationTests` (context load): not run yet.
 Postman collection (`postman/TENANT-API-Collection.json`): **generated, not executed**.
