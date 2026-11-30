@@ -4,7 +4,7 @@ This file records **evidence** of each member's work. Fill it in from GitHub (is
 
 Status words: `Not started`, `In progress`, `Review`, `Done (verified)`. Use "Done (verified)" only when the PR is merged and the test was actually run.
 
-Last reviewed: (not reviewed yet)
+Last reviewed: 2026-11-30 (by Member 1 with Claude, from GitHub and the test run; team check-in not held yet)
 
 ## Tracker
 
@@ -12,12 +12,12 @@ Names are placeholders until the team supplies them.
 
 | Member | Name | Responsibilities | Issues | Status | PRs | Verified files | Tests completed | Docs completed | Defense readiness | Blockers |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | (TBD) | Lead, frontend, integration, docs, reviews | T-01 to T-04 | Not started | none | none | none | none | Not checked | none |
+| 1 | (TBD) | Lead, frontend, integration, docs, reviews | T-01 to T-04 | Review | PR #38 (open) | `static/**`; with Claude, also the code listed for Members 3 to 6 | Browser checks (see below); 6 unit tests passed | README, evidence, API endpoints, Postman | Not checked | deadline pressure; members 4 to 6 have no own code |
 | 2 | (TBD) | Entity, DTOs, repository, filter | T-05 to T-07 | Not started | none | none | none | none | Not checked | none |
-| 3 | (TBD) | Service, unique rule, sample data | T-08 to T-10 | Not started | none | none | none | none | Not checked | none |
-| 4 | (TBD) | Controllers, endpoint docs | T-11 to T-13 | Not started | none | none | none | none | Not checked | none |
-| 5 | (TBD) | Security, accounts, CSRF, `/api/me` | T-14 to T-17 | Not started | none | none | none | none | Not checked | none |
-| 6 | (TBD) | Validation, errors, Postman, ten checks | T-18 to T-21 | Not started | none | none | none | none | Not checked | none |
+| 3 | (TBD) | Service, unique rule, sample data | T-08 to T-10 | In progress | #37 merged (service `create`) | `PaymentRecordService.create` | none by this member | none | Not checked | update, get, delete, seeding were completed by Member 1 with Claude in PR #38 |
+| 4 | (TBD) | Controllers, endpoint docs | T-11 to T-13 | Not started | none | none | none | none | Not checked | controller and `API_ENDPOINTS.md` were written by Member 1 with Claude in PR #38 |
+| 5 | (TBD) | Security, accounts, CSRF, `/api/me` | T-14 to T-17 | Not started | none | none | none | none | Not checked | security code was written by Member 1 with Claude in PR #38 |
+| 6 | (TBD) | Validation, errors, Postman, ten checks | T-18 to T-21 | Not started | none | none | none | none | Not checked | validation, Postman and check results were done by Member 1 with Claude in PR #38 |
 
 Defense readiness values: `Not checked`, `Needs teaching`, `Can explain with help`, `Ready`.
 
@@ -52,16 +52,16 @@ Member 1 leads a 15 minute check-in with all six:
 
 | No. | Check | Status | Evidence file |
 |---|---|---|---|
-| 1 | Create valid record | Not run | |
-| 2 | List, get by ID, filter | Not run | |
-| 3 | Update, same reference stays valid | Not run | |
-| 4 | Delete as ADMIN, then 404 | Not run | |
-| 5 | Invalid input, 400 | Not run | |
-| 6 | Nonexistent ID, 404 | Not run | |
-| 7 | Duplicate on create and update, 409 | Not run | |
-| 8 | No credentials and wrong password, 401 | Not run | |
-| 9 | DELETE as USER, 403, record remains | Not run | |
-| 10 | Create then fetch separately (JPA stored it) | Not run | |
+| 1 | Create valid record | Pass (browser, 2026-11-30) | `docs/evidence/CHECK-RESULTS.md` |
+| 2 | List, get by ID, filter | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
+| 3 | Update, same reference stays valid | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
+| 4 | Delete as ADMIN, then 404 | Pass (browser; re-do in one run) | `docs/evidence/CHECK-RESULTS.md` |
+| 5 | Invalid input, 400 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
+| 6 | Nonexistent ID, 404 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
+| 7 | Duplicate on create and update, 409 | Pass (browser) | `docs/evidence/CHECK-RESULTS.md` |
+| 8 | No credentials and wrong password, 401 | Partly: wrong password seen; no-credentials case not run | `docs/evidence/CHECK-RESULTS.md` |
+| 9 | DELETE as USER, 403, record remains | Pass: 403 seen via console call | `docs/evidence/CHECK-RESULTS.md` |
+| 10 | Create then fetch separately (JPA stored it) | Partly: create and read-back seen | `docs/evidence/CHECK-RESULTS.md` |
 
 ## Final contribution statement
 

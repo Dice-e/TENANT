@@ -15,10 +15,12 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 |---|---|---|
 | Project planning and scope check against the SD1 guide | Read the guide, Chapter 4 and the design prototype; proposed scope, architecture, roles and schedule | Member 1 (fill in date) |
 | Documentation drafts | Wrote first drafts of README, `CLAUDE.md`, scope, architecture, GitHub workflow, tracker, six member guides, setup, testing, defense and checklist documents | Member 1 (fill in what was changed) |
-| Backend code | (fill in per member, below) | |
-| Frontend code | (fill in) | |
-| Test ideas and Postman collection | (fill in) | |
-| Debugging | (fill in) | |
+| Backend code | Wrote the service (update, get, delete, duplicate rule), seeders, controller, security configuration, validation annotations and extra error handlers; extended Members 2, 3 and 6 files | Member 1 (ran the app; see section 4) |
+| Frontend code | Wrote the Palette 2 HTML, CSS and JavaScript connected to the API | Member 1 (used it in the browser) |
+| Test ideas and Postman collection | Wrote the Mockito service tests and the Postman collection | Mockito tests run by Member 1 (6 passed); Postman collection not yet run |
+| Debugging | Fixed a test race and a missing-file 401 (`/error` was not permitted) | Member 1 |
+
+**Who wrote what (important for grading):** because of the deadline, Member 1 wrote the code for the Member 3, 4, 5 and 6 areas together with Claude, instead of those members. Members 4, 5 and 6 have not yet written code of their own. This is stated openly here and in `CONTRIBUTION_TRACKER.md`. Each member must still be able to explain the part they are credited with; credit in the final write-up must match what each person really did and can defend.
 
 Honest note: the planning and documentation drafts were produced by Claude and have **not** been run or verified as code. Anything that says "unverified" in those documents (for example the CSRF token method) was only confirmed if the later sections of this file say so.
 
@@ -35,13 +37,13 @@ Every member follows the same process:
 
 ## 4. How we tested it
 
-(Fill in at the end from real evidence.) Examples: manual checks in Postman recorded in `docs/evidence/CHECK-RESULTS.md`; unit tests run with `mvn test` (give the real counts); frontend checks at about 375px and 1280px. Do not list a test unless it was actually run.
+On 2026-11-30 Member 1 ran the app from IntelliJ (Java 26 runtime, Spring Boot 3.5.15) and tested in the browser: sign-in as `staff` and `admin`, list, filter by unit, create (CSRF header accepted), duplicate reference on create and update (message shown), update keeping its own reference, validation messages, 404 message, USER delete refused with 403, ADMIN delete, wrong password. `PaymentRecordServiceTest`: 6 tests passed. Not yet run: the Postman collection, `TenantApplicationTests`, a read of the raw status codes in the Network tab. Details: `docs/evidence/CHECK-RESULTS.md`. Earlier examples: manual checks in Postman recorded in `docs/evidence/CHECK-RESULTS.md`; unit tests run with `mvn test` (give the real counts); frontend checks at about 375px and 1280px. Do not list a test unless it was actually run.
 
 ## 5. Per-member AI-use notes (each member fills in their own row)
 
 | Member | Parts Claude assisted | What I changed or corrected in Claude's suggestions | How I tested it | I can explain it (yes/no) |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | Frontend; service, controller, security, validation (with Claude); docs | Fixed a test timing race; added `/error` to permitted paths after a 401 on a missing favicon | Ran app and browser checks; 6 unit tests | (Member 1 to fill in honestly) |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |

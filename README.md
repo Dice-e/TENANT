@@ -8,34 +8,34 @@ TENANT helps a small, **fictional** rental organization (Sampaguita Apartments) 
 
 ## Project status
 
+Last updated: 2026-11-30. "Seen running" means someone ran it on a laptop and saw the result (details in `docs/evidence/CHECK-RESULTS.md`).
+
 | Area | Status |
 |---|---|
-| Planning and documentation | Done: project rules, scope, architecture and the six member guides are written |
-| Backend: entity, DTOs, repository, exception handler | Merged into `develop`. Not yet run together as one app |
-| Backend: service (Member 3) | In progress, on Member 3's branch only. Not merged |
-| Backend: controllers, security, sample data | Not started |
-| Frontend: Palette 2 page shell | Merged into `develop`. Seen loading at `http://localhost:8080` |
-| Frontend: responsive sidebar and bottom tab bar | In progress. Not merged |
-| Frontend: screens connected to the API | Not started |
-| Ten SD1 checks | Not run |
+| Documentation and member guides | Written |
+| Backend: entity, DTOs, repository, validation, error handler | Seen running (app starts, tables created, validation messages seen) |
+| Backend: service with unique-reference rule | Seen running; 6 Mockito unit tests passed |
+| Backend: controller, security (HTTP Basic, BCrypt, USER/ADMIN, CSRF), sample data | Seen running in the browser (sign-in, list, filter, create, duplicate 409, USER delete 403, ADMIN delete) |
+| Frontend: Palette 2 responsive screens connected to the API | Seen running on desktop. Phone layout checked in an automated browser test only |
+| Ten SD1 checks | 8 of 10 seen in the browser; status codes were not read from the Network tab; Postman collection written but **not run** (see `docs/evidence/CHECK-RESULTS.md`) |
+| `TenantApplicationTests` (context load) | Not run yet |
+| Write-up, final evidence screenshots | Not done |
 
-Last updated: 2026-11-21, from what is on GitHub. A status is only marked as running when someone has run it and seen the result.
-
-The sections below describe the planned setup and are filled in with real, tested commands as each phase finishes. So far, only the Palette 2 page shell has been seen running at `http://localhost:8080`. The API, sign-in and demo accounts are not built yet, so the steps that need them cannot be followed yet.
+The code for the service, controller, security and validation parts was written by Member 1 with Claude (see `docs/AI_USE_DISCLOSURE.md`). It is on branch `feature/member-01-complete-backend` (PR #38) until merged into `develop`.
 
 ## What it uses
 
 Java 17, Spring Boot 3.x, Maven, Spring Data JPA, Spring Security (HTTP Basic, BCrypt), Bean Validation, H2 in-memory database, and a plain HTML/CSS/JavaScript frontend served by Spring Boot.
 
-## Quick start (partly confirmed: the sign-in step does not exist yet)
+## Quick start
 
 1. Install Java 17 or newer, Maven (or use the project's Maven wrapper), and Git.
 2. Clone the repository and open the folder in your IDE.
 3. Run the app from the project folder: `mvn spring-boot:run`
 4. Open `http://localhost:8080`.
-5. Sign in with a demo account (below). *Not built yet.*
+5. Sign in with a demo account (below).
 
-## Demo accounts (demo-only, set up at startup in Phase 5)
+## Demo accounts (demo-only, created at startup)
 
 | Username | Password | Role | Can delete? |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Base path `/api/payment-records`. Filter: `?unitNumber=3B`.
 | PUT | `/api/payment-records/{id}` | 200 | USER, ADMIN |
 | DELETE | `/api/payment-records/{id}` | 204 | ADMIN only |
 
-Errors: 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 duplicate reference number. Write requests also need a valid CSRF token; how to get one is documented in `docs/API_TESTING_GUIDE.md` once tested.
+Errors: 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 duplicate reference number. Write requests also need a valid CSRF token; the browser method is tested; see `docs/API_TESTING_GUIDE.md` section 4.
 
 ## Repository map
 
