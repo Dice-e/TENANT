@@ -26,6 +26,8 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")      // only ADMIN deletes
+                .requestMatchers(HttpMethod.POST, "/api/**").hasAnyRole("USER", "ADMIN")   // a TENANT cannot write
+                .requestMatchers(HttpMethod.PUT, "/api/**").hasAnyRole("USER", "ADMIN")
                 // The frontend files are public so the sign-in screen can load before anyone signs in.
                 // The API itself (/api/**) stays protected by the last rule.
                 .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()

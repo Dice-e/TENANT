@@ -2,6 +2,7 @@ package com.tenant.app.service;
 
 import com.tenant.app.dto.PaymentRecordRequest;
 import com.tenant.app.dto.PaymentRecordResponse;
+import com.tenant.app.dto.TenantScope;
 import com.tenant.app.entity.RentPaymentRecord;
 import com.tenant.app.exception.DuplicateReferenceException;
 import com.tenant.app.exception.RecordNotFoundException;
@@ -31,10 +32,24 @@ public class PaymentRecordService {
         RentPaymentRecord saved = repository.save(new RentPaymentRecord(
                 req.tenantName(), req.unitNumber(), req.amount(),
                 req.paymentDate(), req.referenceNumber()));
-        return toResponse(saved);
+        saved.setDueDate(req.dueDate());
+        return toResponse(repository.save(saved));
     }
 
+    /** Staff and admin: all records, optionally filtered by unit. */
     public List<PaymentRecordResponse> list(String unitNumber) {
+        return list(unitNumber, null);
+    }
+
+    /**
+     * scope is set for a TENANT account: that person only ever sees records with their own name
+     * and room, whatever filter they ask for. It is null for staff and admin.
+     */
+    public List<PaymentRecordResponse> list(String unitNumber, TenantScope scope) {
+        if (scope != null) {
+            return repository.findByTenantNameAndUnitNumber(scope.tenantName(), scope.unitNumber())
+                    .stream().map(this::toResponse).toList();
+        }
         List<RentPaymentRecord> records = (unitNumber == null || unitNumber.isBlank())
                 ? repository.findAll()
                 : repository.findByUnitNumber(unitNumber.trim());
@@ -42,7 +57,14 @@ public class PaymentRecordService {
     }
 
     public PaymentRecordResponse getById(Long id) {
+        return getById(id, null);
+    }
+
+    /** A tenant asking for someone else's record gets 404, the same as a record that does not exist. */
+    public PaymentRecordResponse getById(Long id, TenantScope scope) {
         return repository.findById(id)
+                .filter(r -> scope == null
+                        || (scope.tenantName().equals(r.getTenantName()) && scope.unitNumber().equals(r.getUnitNumber())))
                 .map(this::toResponse)
                 .orElseThrow(() -> new RecordNotFoundException(id));
     }
@@ -61,6 +83,7 @@ public class PaymentRecordService {
         record.setAmount(req.amount());
         record.setPaymentDate(req.paymentDate());
         record.setReferenceNumber(req.referenceNumber());
+        record.setDueDate(req.dueDate());
         return toResponse(repository.save(record));
     }
 
@@ -73,6 +96,6 @@ public class PaymentRecordService {
 
     private PaymentRecordResponse toResponse(RentPaymentRecord r) {   // entity to DTO
         return new PaymentRecordResponse(r.getId(), r.getTenantName(), r.getUnitNumber(),
-                r.getAmount(), r.getPaymentDate(), r.getReferenceNumber());
+                r.getAmount(), r.getPaymentDate(), r.getReferenceNumber(), r.getDueDate());
     }
 }

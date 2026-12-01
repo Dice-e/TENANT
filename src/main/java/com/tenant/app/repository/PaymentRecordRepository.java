@@ -9,6 +9,8 @@ public interface PaymentRecordRepository extends JpaRepository<RentPaymentRecord
 
     List<RentPaymentRecord> findByUnitNumber(String unitNumber);
 
+    List<RentPaymentRecord> findByTenantNameAndUnitNumber(String tenantName, String unitNumber);
+
     boolean existsByReferenceNumber(String referenceNumber);
 
     boolean existsByReferenceNumberAndIdNot(String referenceNumber, Long id);

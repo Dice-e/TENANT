@@ -35,6 +35,10 @@ public class RentPaymentRecord {
     @Column(nullable = false)
     private LocalDate paymentDate;
 
+    // Optional: the date the next rent is due. Staff enter it; tenants can see it.
+    @Column
+    private LocalDate dueDate;
+
     // unique = true is the last line of defense; the friendly 409 comes from the service.
     @Column(nullable = false, unique = true, length = 50)
     private String referenceNumber;
@@ -86,6 +90,14 @@ public class RentPaymentRecord {
 
     public void setPaymentDate(LocalDate paymentDate) {
         this.paymentDate = paymentDate;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
     }
 
     public String getReferenceNumber() {

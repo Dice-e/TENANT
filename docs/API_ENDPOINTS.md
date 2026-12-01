@@ -21,16 +21,25 @@ Status column: **tested** = seen working against the running app on 2026-11-30 (
   "unitNumber": "3B",
   "amount": 7500.00,
   "paymentDate": "2026-11-30",
-  "referenceNumber": "DEMO-1001"
+  "referenceNumber": "DEMO-1001",
+  "dueDate": "2026-12-01"
 }
 ```
-`id` is never sent; the database generates it.
+`dueDate` is optional (the next date rent is due). `id` is never sent; the database generates it.
 
 ## Response body (record)
 
 ```json
-{ "id": 7, "tenantName": "Demo Tenant A", "unitNumber": "3B", "amount": 7500.00, "paymentDate": "2026-11-30", "referenceNumber": "DEMO-1001" }
+{ "id": 7, "tenantName": "Demo Tenant A", "unitNumber": "3B", "amount": 7500.00, "paymentDate": "2026-11-30", "referenceNumber": "DEMO-1001", "dueDate": "2026-12-01" }
 ```
+
+## Tenant accounts (role TENANT)
+
+| Action | Result |
+|---|---|
+| GET list | 200, only records whose tenantName and unitNumber equal the account's own name and room (any `?unitNumber=` is ignored) |
+| GET one | 200 for own record; **404** for anyone else's (same as a missing record) |
+| POST, PUT, DELETE | **403** (role refusal; the CSRF token must still be valid) |
 
 ## Error bodies
 

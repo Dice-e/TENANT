@@ -83,7 +83,7 @@
         "url": "{{baseUrl}}/api/payment-records",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 1000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"PM-001\"\n}"
+          "raw": "{\n  \"tenantName\": \"Demo Tenant\",\n  \"unitNumber\": \"9Z\",\n  \"amount\": 1000,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"PM-001\",\n  \"dueDate\": \"2026-12-05\"\n}"
         },
         "auth": {
           "type": "basic",
@@ -119,6 +119,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('due date is stored and returned', () => pm.expect(pm.response.json().dueDate).to.eql('2026-12-05'));",
               "pm.collectionVariables.set('id', pm.response.json().id);"
             ]
           }
@@ -794,6 +795,231 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('status is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11a. TENANT lists: only own name and room",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "Demo Tenant A"
+            },
+            {
+              "key": "password",
+              "value": "1A"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('every row is Demo Tenant A in unit 1A', () => { const rows = pm.response.json(); pm.expect(rows.length).to.be.above(0); rows.forEach(r => { pm.expect(r.tenantName).to.eql('Demo Tenant A'); pm.expect(r.unitNumber).to.eql('1A'); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11b. TENANT cannot create (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "Demo Tenant A"
+            },
+            {
+              "key": "password",
+              "value": "1A"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantName\": \"Demo Tenant A\",\n  \"unitNumber\": \"1A\",\n  \"amount\": 1,\n  \"paymentDate\": \"2026-11-30\",\n  \"referenceNumber\": \"TENANT-TRY-1\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11c. TENANT asks for another tenant's record (id 4 = Demo Tenant D, fresh start) -> 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/4",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "Demo Tenant A"
+            },
+            {
+              "key": "password",
+              "value": "1A"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11d. TENANT cannot delete (403)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "url": "{{baseUrl}}/api/payment-records/1",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "Demo Tenant A"
+            },
+            {
+              "key": "password",
+              "value": "1A"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Token comes from the cookie jar, or from the value saved by request 0.",
+              "let t = null; try { t = pm.cookies.get('XSRF-TOKEN'); } catch (e) {}",
+              "if (!t) { t = pm.collectionVariables.get('xsrf'); }",
+              "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); console.log('X-XSRF-TOKEN header added'); }",
+              "else { console.warn('No XSRF token: clear cookies, then send request 0 first'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
             ]
           }
         }
