@@ -13,6 +13,7 @@
 
     function show(name, navPage) {
         VIEWS.forEach(v => { $('view-' + v).hidden = v !== name; });
+        document.body.classList.toggle('signed-out', name === 'signin');
         document.querySelectorAll('.nav-link').forEach(link => {
             if (link.dataset.page === navPage) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
@@ -24,7 +25,10 @@
     function updateWho() {
         const signedIn = T.auth.isSignedIn();
         $('who').hidden = !signedIn;
-        if (signedIn) $('who-text').textContent = 'Signed in as ' + T.auth.me().username + ' (' + T.auth.me().role + ')';
+        if (signedIn) {
+            $('who-text').textContent = T.auth.me().username + ' (' + T.auth.me().role + ')';
+            $('who-avatar').textContent = T.auth.me().username.trim().charAt(0).toUpperCase();
+        }
         // Tenants are read-only: hide the write controls. Hiding is a convenience; the server enforces it.
         document.querySelectorAll('.staff-only').forEach(node => { node.hidden = signedIn && T.auth.isTenant(); });
     }

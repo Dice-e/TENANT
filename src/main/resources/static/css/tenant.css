@@ -152,3 +152,67 @@ dialog h2 { margin: 0 0 8px; font-size: 18px; }
 @media (max-width: 899px) {
     .btn.small { min-height: 44px; }   /* touch targets are at least 44px on phones */
 }
+
+/* ======================================================================
+   Canva design ("Tenant Portal"): deep teal header with a darker sub-band,
+   user box, icon sidebar, banded table, glass sign-in card on a wall.
+   Palette 2 variables only. Serif headings come from the design; body stays Inter.
+   ====================================================================== */
+:root { --serif: Georgia, 'Times New Roman', Times, serif; --deep: var(--ok-ink); --wall: var(--err-ink); }
+
+.band { padding: 0; background: var(--hero); }
+.band-row { padding: 14px 16px; flex-wrap: nowrap; }
+.brand { white-space: nowrap; margin: 0; font: 700 26px/1 var(--serif); letter-spacing: .04em; }
+.brand small { font: 600 12px var(--serif); letter-spacing: .08em; margin-left: 4px; }
+.subband { margin: 0; padding: 8px 16px; background: var(--deep); font-size: 13px; }
+.who { gap: 10px; }
+.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--deep); border: 1px solid var(--on-accent); font: 700 18px var(--serif); }
+#who-text { font-size: 13px; max-width: 110px; overflow-wrap: anywhere; }
+.icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--on-accent); border-radius: 8px; cursor: pointer; }
+.icon-btn:hover { background: var(--deep); }
+.icon-btn:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 0; }
+
+.card h2, .receipt .amount, .rec-card h3 { font-family: var(--serif); }
+.card h2 { font-size: 22px; }
+
+/* Sidebar */
+.nav-link { gap: 10px; flex-direction: column; font-size: 12px; }
+.nav-link .ico { flex: none; }
+.nav-link[aria-current="page"] { color: var(--accent); background: var(--ground); }
+@media (min-width: 900px) {
+    .band-row { padding: 18px 28px; }
+    .subband { padding: 9px 28px; }
+    .nav { background: var(--card); min-height: calc(100vh - 118px); }
+    .nav-link { flex-direction: row; font-size: 15px; }
+    .nav-link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--accent); }
+}
+
+/* Banded table with a serif header row (as in the design) */
+.rec-table thead th { font: 700 14px var(--serif); color: var(--hero); background: var(--ground); border-bottom: 0; }
+.rec-table tbody tr:nth-child(odd) { background: var(--card); }
+.rec-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--ground) 45%, var(--card)); }
+.rec-table th, .rec-table td { padding: 12px 14px; }
+.rec-table th[scope="row"] { font-weight: 600; color: var(--ink); font-size: inherit; background: transparent; font-family: inherit; }
+.rec-table-wrap { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+
+/* Teal action buttons, as in the design (View buttons); Save/New stay accent */
+a.btn.secondary.small { background: var(--hero); color: var(--on-accent); border: 0; }
+a.btn.secondary.small:hover { background: var(--deep); }
+.toolbar input { background: var(--card); }
+
+/* Sign-in: glass card on a deep raspberry wall (the photo in the design is replaced by a flat wall;
+   drop a licensed photo at img/room.jpg and add it as background-image if the team wants it). */
+body.signed-out { background: var(--wall); min-height: 100vh; }
+body.signed-out .band, body.signed-out .nav { display: none; }
+body.signed-out .shell { display: block; }
+body.signed-out .page { max-width: 420px; margin: 0 auto; padding: 8vh 16px 24px; }
+body.signed-out #msg { margin-bottom: 12px; }
+.signin-card { text-align: center; background: color-mix(in srgb, var(--card) 92%, transparent); border: 1px solid var(--hero); border-radius: 24px; padding: 28px 24px; }
+.signin-card h2 { font-size: 30px; color: var(--ok-ink); margin-bottom: 6px; }
+.signin-card .field { text-align: left; }
+.signin-card .field label { color: var(--ok-ink); }
+.input-wrap { position: relative; display: block; }
+.input-wrap .ico { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--hero); pointer-events: none; }
+.input-wrap input { padding-right: 44px; border-radius: 22px; }
+.btn.wide { width: 100%; border-radius: 22px; }
+.hint { margin: 14px 0 0; font-size: 12px; color: var(--muted); }

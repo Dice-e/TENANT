@@ -12,42 +12,42 @@
 <body>
 <header class="band">
     <div class="band-row">
-        <div>
-            <h1>TENANT</h1>
-            <p>Sampaguita Apartments · Payment records</p>
-        </div>
+        <h1 class="brand">TENANT <small>PORTAL</small></h1>
         <div class="who" id="who" hidden>
+            <span class="avatar" id="who-avatar" aria-hidden="true"></span>
             <span id="who-text"></span>
-            <button class="btn secondary small" type="button" id="signout">Sign out</button>
+            <button class="icon-btn" type="button" id="signout" aria-label="Sign out" title="Sign out"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg></button>
         </div>
     </div>
+    <p class="subband">Sampaguita Apartments · Payment records</p>
 </header>
 
 <div class="shell">
     <nav class="nav" aria-label="Main">
-        <a class="nav-link" href="#home" data-page="home">Home</a>
-        <a class="nav-link" href="#records" data-page="records">Payment records</a>
-        <a class="nav-link staff-only" href="#new" data-page="new">New record</a>
+        <a class="nav-link" href="#home" data-page="home"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+        <a class="nav-link" href="#records" data-page="records"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Payments</span></a>
+        <a class="nav-link staff-only" href="#new" data-page="new"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New record</span></a>
     </nav>
 
     <main class="page" id="main">
         <div id="msg" class="alert" role="status" aria-live="polite" hidden></div>
 
         <!-- Sign in -->
-        <section class="card view" id="view-signin" hidden>
-            <h2 tabindex="-1">Sign in</h2>
-            <p class="muted">Staff sign in with a username and password. Tenants sign in with their <strong>name</strong> as the username and their <strong>room number</strong> as the password, and can only view their own records. Demo accounts are listed in the README.</p>
+        <section class="card view signin-card" id="view-signin" hidden>
+            <h2 tabindex="-1">Tenant Portal</h2>
+            <p class="muted">Sign in to access your account</p>
             <form id="signin-form" novalidate>
-                <div class="field">
+                <div class="field with-icon">
                     <label for="si-username">Username</label>
-                    <input id="si-username" name="username" autocomplete="username" required>
+                    <span class="input-wrap"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="si-username" name="username" autocomplete="username" required></span>
                 </div>
-                <div class="field">
+                <div class="field with-icon">
                     <label for="si-password">Password</label>
-                    <input id="si-password" name="password" type="password" autocomplete="current-password" required>
+                    <span class="input-wrap"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="si-password" name="password" type="password" autocomplete="current-password" required></span>
                 </div>
-                <button class="btn" type="submit">Sign in</button>
+                <button class="btn wide" type="submit">Sign in</button>
             </form>
+            <p class="hint">Tenants: your username is your name, and your password is your room number. You can view your own records only. Staff use their staff account.</p>
         </section>
 
         <!-- Home -->
