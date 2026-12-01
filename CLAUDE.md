@@ -87,8 +87,9 @@ Error bodies follow Chapter 4 (Code 4.14): a field-to-message map for 400, a pla
 | `--ok-bg` / `--ok-ink` | #CFE3E8 / #0A5568 | Success chips |
 | `--err-bg` / `--err-ink` | #F0D3DA / #7A1F33 | Error chips |
 
-- Layout follows the team's Canva design ("Tenant Portal"): teal header with a darker sub-band and user box, icon sidebar, banded table, glass sign-in card on a flat deep-raspberry wall. Headings use a serif stack (Georgia) as in that design. Left out on purpose because they break rule 2 or invent data: payment method, payment status chips, summary totals, "Retry or Appeal", "Get Help".
-- Body font: Inter. Touch targets at least 44px. Visible focus states. Labels on every input.
+- Layout follows the team's Canva design ("Tenant Portal"): teal header with a darker sub-band and user box, icon sidebar, three summary cards, search box and status filter, banded table with filled chips, glass sign-in card on the room photo. Font is Times New Roman (system font, as in that design); no web font.
+- Summary cards, status chips and the status filter are worked out from the records on screen and each record's `dueDate` (Upcoming, Past due date, Not set). They are never typed in by hand. Left out on purpose because the system does not store or process them (rule 2): payment method (GCash, PayPal, Maya), Completed/Cancelled status, "Retry or Appeal", "Get Help".
+- Touch targets at least 44px. Visible focus states. Labels on every input.
 - Needed states: loading, empty, error, success, field validation, confirm before delete.
 - Desktop: sidebar plus table. Mobile: bottom tab bar plus record cards. Do not just shrink the desktop layout.
 - No fake counts, ratings or statistics. No decorative charts, random gradients or empty icons.

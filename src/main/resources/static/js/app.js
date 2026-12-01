@@ -26,8 +26,8 @@
         const signedIn = T.auth.isSignedIn();
         $('who').hidden = !signedIn;
         if (signedIn) {
-            $('who-text').textContent = T.auth.me().username + ' (' + T.auth.me().role + ')';
-            $('who-avatar').textContent = T.auth.me().username.trim().charAt(0).toUpperCase();
+            const roleName = { USER: 'Staff', ADMIN: 'Admin', TENANT: 'Tenant' }[T.auth.me().role] || T.auth.me().role;
+            $('who-text').replaceChildren(el('strong', { text: T.auth.me().username }), el('span', { text: '(' + roleName + ')' }));
         }
         // Tenants are read-only: hide the write controls. Hiding is a convenience; the server enforces it.
         document.querySelectorAll('.staff-only').forEach(node => { node.hidden = signedIn && T.auth.isTenant(); });
@@ -75,7 +75,7 @@
         return el('a', { className: 'btn secondary small', href, 'aria-label': label + ' ' + record.referenceNumber, text: label });
     }
     function actionButtons(record) {
-        const buttons = [viewButton('View', '#record/' + record.id, record)];
+        const buttons = [viewButton('View receipt', '#record/' + record.id, record)];
         if (!T.auth.isTenant()) buttons.push(viewButton('Edit', '#edit/' + record.id, record));
         if (T.auth.isAdmin()) {
             buttons.push(el('button', {
@@ -98,7 +98,8 @@
         try {
             const records = await T.api.list(unitFilter);
             if (token !== loadToken) return;
-            renderRecords(records);
+            loaded = records;
+            renderRecords();
         } catch (error) {
             if (token !== loadToken) return;
             if (error.status === 401) { handleError(error); return; }
@@ -108,41 +109,91 @@
         }
     }
 
-    function renderRecords(records) {
+    // ---------- Due status (worked out from the record's own due date; nothing is invented) ----------
+    function todayIso() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    /** 'upcoming' (due date today or later), 'past' (due date has passed) or 'none' (no due date set). */
+    function dueStatus(record) {
+        if (!record.dueDate) return 'none';
+        return record.dueDate >= todayIso() ? 'upcoming' : 'past';
+    }
+    const STATUS_TEXT = { upcoming: 'Upcoming', past: 'Past due date', none: 'Not set' };
+    function statusChip(record) {
+        const status = dueStatus(record);
+        return el('span', { className: 'chip ' + status, text: STATUS_TEXT[status] });
+    }
+
+    let loaded = [];   // what the server last sent; search and status filter work on this list
+
+    function matchesSearch(record, words) {
+        const hay = [record.referenceNumber, record.tenantName, record.unitNumber,
+            record.paymentDate, date(record.paymentDate), record.dueDate || '', record.dueDate ? date(record.dueDate) : '']
+            .join(' ').toLowerCase();
+        return words.every(word => hay.includes(word));
+    }
+
+    function renderSummary() {
+        const total = loaded.reduce((sum, r) => sum + Number(r.amount), 0);
+        $('sum-total').textContent = money(total);
+        $('sum-upcoming').textContent = loaded.filter(r => dueStatus(r) === 'upcoming').length;
+        $('sum-past').textContent = loaded.filter(r => dueStatus(r) === 'past').length;
+    }
+
+    function renderRecords() {
         const state = $('records-state');
         const body = $('records-body');
         const cards = $('records-cards');
         body.replaceChildren();
         cards.replaceChildren();
-        if (records.length === 0) {
+        renderSummary();
+        const words = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const status = $('status-filter').value;
+        const records = loaded.filter(r => matchesSearch(r, words) && (!status || dueStatus(r) === status));
+        if (loaded.length === 0) {
             state.className = 'state';
             state.textContent = unitFilter
                 ? 'No payment records for unit ' + unitFilter + '.'
-                : 'No payment records yet. Use "New record" to add one.';
+                : 'No payment records yet. Use "New payment record" to add one.';
+            $('records-table-wrap').hidden = true;
+            cards.hidden = true;
             return;
         }
+        if (records.length === 0) {
+            state.className = 'state';
+            state.textContent = 'No records match your search or status filter.';
+            $('records-table-wrap').hidden = true;
+            cards.hidden = true;
+            return;
+        }
+        state.className = 'state';
         state.textContent = records.length + (records.length === 1 ? ' record' : ' records') +
             (unitFilter ? ' for unit ' + unitFilter : '');
         records.forEach(record => {
             body.append(el('tr', {},
+                el('td', { text: date(record.paymentDate) }),
                 el('th', { scope: 'row', text: record.referenceNumber }),
                 el('td', { text: record.tenantName }),
                 el('td', { text: record.unitNumber }),
-                el('td', { className: 'num', text: money(record.amount) }),
-                el('td', { text: date(record.paymentDate) }),
                 el('td', { text: record.dueDate ? date(record.dueDate) : '—' }),
+                el('td', {}, statusChip(record)),
+                el('td', { className: 'num', text: money(record.amount) }),
                 el('td', {}, el('div', { className: 'row-actions' }, actionButtons(record)))));
             cards.append(el('li', { className: 'rec-card' },
                 el('h3', { text: record.referenceNumber }),
                 el('p', { text: record.tenantName + ' · Unit ' + record.unitNumber }),
                 el('p', { className: 'amount', text: money(record.amount) }),
-                el('p', { className: 'muted', text: date(record.paymentDate) }),
-                el('p', { className: 'muted', text: 'Next due: ' + (record.dueDate ? date(record.dueDate) : 'not set') }),
+                el('p', { className: 'muted', text: 'Paid ' + date(record.paymentDate) }),
+                el('p', { className: 'muted' }, 'Next due: ' + (record.dueDate ? date(record.dueDate) : 'not set') + ' ', statusChip(record)),
                 el('div', { className: 'actions' }, actionButtons(record))));
         });
         $('records-table-wrap').hidden = false;
         cards.hidden = false;
     }
+
+    $('search').addEventListener('input', renderRecords);
+    $('status-filter').addEventListener('change', renderRecords);
 
     $('filter-form').addEventListener('submit', event => {
         event.preventDefault();

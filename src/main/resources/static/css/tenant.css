@@ -216,3 +216,69 @@ body.signed-out #msg { margin-bottom: 12px; }
 .input-wrap input { padding-right: 44px; border-radius: 22px; }
 .btn.wide { width: 100%; border-radius: 22px; }
 .hint { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ======================================================================
+   Inside pages as in the Canva design: Times-style font everywhere, three
+   summary cards, search and status filter, centred banded table, filled
+   status chips. All values come from the records on screen.
+   ====================================================================== */
+:root { --font: 'Times New Roman', Times, 'Liberation Serif', serif; --serif: var(--font); }
+body, input, select, button, textarea, dialog { font-family: var(--font); }
+body { font-size: 17px; }
+.field input, .field select, select { font: inherit; }
+
+.who { gap: 12px; }
+.avatar { width: 48px; height: 48px; border-radius: 4px; border: 2px solid var(--deep); background: var(--deep); color: var(--on-accent); }
+.who-text { display: grid; line-height: 1.25; }
+.who-text strong { font-size: 15px; }
+.who-text span { font-size: 14px; opacity: .85; }
+#who-text { max-width: 140px; overflow-wrap: anywhere; }
+
+.top-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px; flex: 1 1 420px; max-width: 560px; }
+.sum-card { border-radius: 8px; padding: 12px 14px; border: 1px solid var(--line); }
+.sum-card span { display: block; font-size: 14px; }
+.sum-card strong { display: block; margin-top: 8px; font-size: 22px; }
+.sum-card.total { background: var(--ok-bg); color: var(--ok-ink); }
+.sum-card.upcoming { background: var(--line); color: var(--ink); }
+.sum-card.past { background: var(--err-bg); color: var(--err-ink); }
+.top-row .btn { gap: 8px; }
+
+.input-wrap.left .ico { left: 12px; right: auto; }
+.input-wrap.left input { padding-left: 38px; padding-right: 12px; border-radius: 8px; }
+.toolbar select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--card); color: var(--ink); }
+.toolbar select:focus-visible, .toolbar input:focus-visible { outline: 3px solid var(--hero); outline-offset: 1px; }
+.toolbar .field.grow { flex: 1 1 260px; }
+.toolbar .field:not(.grow) { flex: 0 1 220px; }
+
+/* Table: centred, banded, header row in bold */
+.card:has(.rec-table-wrap) { background: var(--card); }
+.rec-table-wrap { background: var(--card); }
+.rec-table th, .rec-table td { text-align: center; }
+.rec-table thead th { font-size: 16px; font-weight: 700; color: var(--ink); background: var(--ground); }
+.rec-table th[scope="row"] { font-weight: 600; }
+.rec-table td.num, .rec-table .num { text-align: center; color: var(--ink); font-weight: 600; }
+.row-actions { justify-content: center; flex-wrap: wrap; }
+
+.chip { padding: 5px 12px; border-radius: 4px; font-size: 14px; color: var(--on-accent); }
+.chip.upcoming { background: var(--ok-ink); }
+.chip.past { background: var(--err-ink); }
+.chip.none { background: var(--field); color: var(--ink); }
+
+.btn.small { font-size: 15px; }
+@media (max-width: 899px) {
+    .summary { flex-basis: 100%; max-width: none; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sum-card { padding: 10px; }
+    .sum-card strong { font-size: 18px; }
+    .top-row .btn { width: 100%; justify-content: center; }
+    .rec-card .chip { font-size: 13px; padding: 3px 8px; }
+}
+
+/* Keep each table row on one line where there is room */
+@media (min-width: 900px) {
+    .rec-table th, .rec-table td { padding: 10px 8px; }
+    .rec-table th[scope="row"], .rec-table td { white-space: nowrap; }
+    .rec-table thead th { white-space: normal; }
+    .row-actions { flex-wrap: nowrap; gap: 6px; }
+    .btn.small { padding: 0 10px; }
+}
