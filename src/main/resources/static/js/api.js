@@ -74,6 +74,7 @@
         whoAmI: authHeader => request('GET', '/api/me', undefined, authHeader),
         list: unit => request('GET', BASE + (unit ? '?unitNumber=' + encodeURIComponent(unit) : '')),
         get: id => request('GET', BASE + '/' + encodeURIComponent(id)),
+        getReceipt: id => request('GET', BASE + '/' + encodeURIComponent(id) + '/receipt'),
         create: record => request('POST', BASE, record),
         update: (id, record) => request('PUT', BASE + '/' + encodeURIComponent(id), record),
         remove: id => request('DELETE', BASE + '/' + encodeURIComponent(id)),

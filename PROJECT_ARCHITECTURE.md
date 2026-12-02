@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md: How TENANT is built
 
-Status: **design only**. No code has been written, compiled or run yet. Items marked *unverified* must be tested before anyone calls them working.
+Status: architecture reference. The receipt snapshot changes in this branch have not yet been compiled or run; see `docs/API_ENDPOINTS.md` for their verification status.
 
 ## 1. Big picture
 
@@ -24,7 +24,7 @@ Browser (HTML/CSS/JS, served by Spring Boot)      Postman / curl
  Repository   PaymentRecordRepository     JpaRepository + findByUnitNumber
       │
       ▼
- H2 (memory)  rent_payment_record · app_user
+ H2 (memory)  rent_payment_record · payment_receipt · app_user
 
  GlobalExceptionHandler (@RestControllerAdvice) → 400 / 404 / 409
 ```
@@ -39,20 +39,20 @@ Example: `POST /api/payment-records`
 4. `@Valid` checks the request DTO. Failure becomes **400** through the exception handler.
 5. The controller calls `PaymentRecordService.create(request)`.
 6. The service checks `existsByReferenceNumber`. A duplicate throws `DuplicateReferenceException` and becomes **409**.
-7. The service builds a `RentPaymentRecord` entity and calls `repository.save(...)`.
-8. Hibernate writes a row to H2 and the generated ID comes back.
-9. The service converts the entity to `PaymentRecordResponse`. The controller wraps it in **201 Created**.
-10. Jackson turns the response record into JSON.
+7. The service saves the `RentPaymentRecord`, then saves an immutable `PaymentReceipt` snapshot in the same transaction.
+8. Hibernate writes both rows to H2; the receipt keeps the source record id and a separate issue time.
+9. The service converts the live entity to `PaymentRecordResponse`. The controller wraps it in **201 Created**.
+10. Jackson turns the response record into JSON. Later updates to the live row do not update the snapshot.
 
 ## 3. Packages and files (base package `com.tenant.app`)
 
 | Package | Files | Owner |
 |---|---|---|
 | (root) | `TenantApplication` (`@SpringBootApplication`, `main`) | 1 |
-| `entity` | `RentPaymentRecord` | 2 |
+| `entity` | `RentPaymentRecord`, `PaymentReceipt` | 2 |
 | `entity` | `AppUser` | 5 |
-| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse` (records) | 2 |
-| `repository` | `PaymentRecordRepository` | 2 |
+| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse`, `PaymentReceiptResponse` (records) | 2 |
+| `repository` | `PaymentRecordRepository`, `PaymentReceiptRepository` (no receipt update/delete methods) | 2 |
 | `repository` | `AppUserRepository` | 5 |
 | `service` | `PaymentRecordService`, sample-data seeder | 3 |
 | `controller` | `PaymentRecordController` | 4 |
@@ -79,7 +79,9 @@ Example: `POST /api/payment-records`
 
 The database unique constraint is a last line of defense. The friendly 409 comes from the service check.
 
-**app_user**: `id`, `username` (unique), `password_hash`, `role` (`"USER"` or `"ADMIN"`). No relationship to the payment table.
+**payment_receipt** stores an immutable copy of the record fields, unique receipt number, and issue time. Its primary key is the source record id, but it has no foreign key or delete operation, so the copy remains available after the live record is edited or deleted. `PaymentReceipt` columns are non-updatable through JPA.
+
+**app_user**: `id`, `username` (unique), `password_hash`, `role` (`"USER"`, `"ADMIN"`, or `"TENANT"`).
 
 ## 5. DTOs
 

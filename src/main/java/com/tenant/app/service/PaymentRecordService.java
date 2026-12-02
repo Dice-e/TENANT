@@ -2,11 +2,14 @@ package com.tenant.app.service;
 
 import com.tenant.app.dto.PaymentRecordRequest;
 import com.tenant.app.dto.PaymentRecordResponse;
+import com.tenant.app.dto.PaymentReceiptResponse;
 import com.tenant.app.dto.TenantScope;
+import com.tenant.app.entity.PaymentReceipt;
 import com.tenant.app.entity.RentPaymentRecord;
 import com.tenant.app.exception.DuplicateReferenceException;
 import com.tenant.app.exception.RecordNotFoundException;
 import com.tenant.app.repository.PaymentRecordRepository;
+import com.tenant.app.repository.PaymentReceiptRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +23,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentRecordService {
 
     private final PaymentRecordRepository repository;
+    private final PaymentReceiptRepository receiptRepository;
 
-    public PaymentRecordService(PaymentRecordRepository repository) {   // constructor injection
+    public PaymentRecordService(PaymentRecordRepository repository, PaymentReceiptRepository receiptRepository) {
         this.repository = repository;
+        this.receiptRepository = receiptRepository;
     }
 
+    @Transactional
     public PaymentRecordResponse create(PaymentRecordRequest req) {
         if (repository.existsByReferenceNumber(req.referenceNumber())) {
             throw new DuplicateReferenceException(req.referenceNumber());
@@ -33,7 +39,9 @@ public class PaymentRecordService {
                 req.tenantName(), req.unitNumber(), req.amount(),
                 req.paymentDate(), req.referenceNumber()));
         saved.setDueDate(req.dueDate());
-        return toResponse(repository.save(saved));
+        saved = repository.save(saved);
+        receiptRepository.save(new PaymentReceipt(saved));
+        return toResponse(saved);
     }
 
     /** Staff and admin: all records, optionally filtered by unit. */
@@ -42,12 +50,11 @@ public class PaymentRecordService {
     }
 
     /**
-     * scope is set for a TENANT account: that person only ever sees records with their own name
-     * and room, whatever filter they ask for. It is null for staff and admin.
+     * A TENANT sees their issued snapshots only; staff and admin see editable live records.
      */
     public List<PaymentRecordResponse> list(String unitNumber, TenantScope scope) {
         if (scope != null) {
-            return repository.findByTenantNameAndUnitNumber(scope.tenantName(), scope.unitNumber())
+            return receiptRepository.findByTenantNameAndUnitNumber(scope.tenantName(), scope.unitNumber())
                     .stream().map(this::toResponse).toList();
         }
         List<RentPaymentRecord> records = (unitNumber == null || unitNumber.isBlank())
@@ -60,13 +67,27 @@ public class PaymentRecordService {
         return getById(id, null);
     }
 
-    /** A tenant asking for someone else's record gets 404, the same as a record that does not exist. */
+    /** Tenants read the snapshot so later edits to a live record cannot rewrite their copy. */
     public PaymentRecordResponse getById(Long id, TenantScope scope) {
+        if (scope != null) {
+            return receiptRepository.findById(id)
+                    .filter(r -> scope.tenantName().equals(r.getTenantName())
+                            && scope.unitNumber().equals(r.getUnitNumber()))
+                    .map(this::toResponse)
+                    .orElseThrow(() -> new RecordNotFoundException(id));
+        }
         return repository.findById(id)
-                .filter(r -> scope == null
-                        || (scope.tenantName().equals(r.getTenantName()) && scope.unitNumber().equals(r.getUnitNumber())))
                 .map(this::toResponse)
                 .orElseThrow(() -> new RecordNotFoundException(id));
+    }
+
+    /** Tenant access is checked against the immutable snapshot, even if the live record later changes. */
+    public PaymentReceiptResponse getReceipt(Long id, TenantScope scope) {
+        PaymentReceipt receipt = receiptRepository.findById(id)
+                .filter(r -> scope == null
+                        || (scope.tenantName().equals(r.getTenantName()) && scope.unitNumber().equals(r.getUnitNumber())))
+                .orElseThrow(() -> new RecordNotFoundException(id));
+        return toReceiptResponse(receipt);
     }
 
     @Transactional
@@ -97,5 +118,16 @@ public class PaymentRecordService {
     private PaymentRecordResponse toResponse(RentPaymentRecord r) {   // entity to DTO
         return new PaymentRecordResponse(r.getId(), r.getTenantName(), r.getUnitNumber(),
                 r.getAmount(), r.getPaymentDate(), r.getReferenceNumber(), r.getDueDate());
+    }
+
+    private PaymentRecordResponse toResponse(PaymentReceipt r) {
+        return new PaymentRecordResponse(r.getId(), r.getTenantName(), r.getUnitNumber(),
+                r.getAmount(), r.getPaymentDate(), r.getReferenceNumber(), r.getDueDate());
+    }
+
+    private PaymentReceiptResponse toReceiptResponse(PaymentReceipt r) {
+        return new PaymentReceiptResponse(r.getId(), r.getReceiptNumber(),
+                r.getTenantName(), r.getUnitNumber(), r.getAmount(), r.getPaymentDate(),
+                r.getReferenceNumber(), r.getDueDate(), r.getIssuedAt());
     }
 }

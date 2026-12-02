@@ -181,11 +181,11 @@ const Api = {
 | Overview | Count of records and the most recent record, **computed from the API**, nothing invented. |
 | Records | Table (desktop) or cards (mobile), unit filter box, "Add record" button |
 | Add / Edit | The five fields, field-level error messages, Save and Cancel |
-| Record details | Receipt-style card with the note "Not an official receipt. Demo record only." Edit and (ADMIN) Delete buttons |
+| Receipt | Read-only official receipt snapshot with a receipt number, issue time, and Print button. Editing the live record never changes this copy. |
 
 Required states: loading, empty ("No records yet"), error, success ("Record saved"), validation messages per field, delete confirmation.
 
-Wording: "Record payment", "Record saved", "Payment record". Never "Pay", "Payment received", or a payment-method choice. The prototype's Pay and Receipt screens are the ones to **change**, not copy.
+Wording: "Record saved" for live records and "Official Receipt" for the immutable snapshot issued from staff-entered details. Never imply an external transfer was independently verified or add a payment-method choice. The prototype's Pay screen is the one to **change**, not copy.
 
 Responsive: desktop has a sidebar and a table. Mobile has a bottom tab bar and cards. Touch targets at least 44px. Test at about 375px and 1280px wide.
 

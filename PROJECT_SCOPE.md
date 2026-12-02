@@ -15,6 +15,7 @@ This is the short proposal the SD1 guide asks for, kept in the repository so the
 - **Users:**
   - **Staff (role USER):** front-desk or office staff who record and correct payment entries.
   - **Admin (role ADMIN):** the property manager, who can do everything staff can, plus delete records.
+  - **Tenant (role TENANT):** can view and print only their own issued receipt snapshots.
 
 ## Problem
 
@@ -22,17 +23,18 @@ Rent payment details are kept in scattered notebooks, chat messages and spreadsh
 
 ## Intended benefit
 
-One place to add, view, search by unit, correct, and (for admins) remove rent payment records, with one rule that stops duplicate reference numbers.
+One place to add, view, search by unit, correct, and (for admins) remove rent payment records, while giving tenants an immutable copy of the receipt details issued to them.
 
-## Important limitation: records only
+## Receipt and payment limitations
 
 TENANT does **not** process payments. The SD1 guide lists payments as not required, so TENANT only keeps a **record** that a staff member typed in.
 
 - It never moves money.
 - It never connects to GCash, Maya, a bank or a card gateway.
 - It never collects card or e-wallet details.
-- It never says a payment was received or successful. The UI says "Record saved".
-- The record-details screen is receipt-*style* only. It carries the note "Not an official receipt. Demo record only."
+- A staff member enters the record details. Saving creates an official receipt snapshot with its own receipt number and issue time.
+- Editing or deleting the live record never changes or deletes the issued receipt snapshot. Staff, tenants, and admins can view or print a snapshot; no role can edit it.
+- The receipt documents the details entered by Sampaguita Apartments. TENANT does not independently verify a bank or e-wallet transfer.
 
 ## Main record
 
@@ -47,7 +49,9 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 | paymentDate | date, required | Date written on the record |
 | referenceNumber | text, required, **unique** | The unique business value |
 
-**AppUser** (table `app_user`): id, username, passwordHash, role. It exists only for login, is seeded with two demo accounts, and is never returned by the API.
+**AppUser** (table `app_user`): id, username, passwordHash, role. It exists only for login, is seeded with demo staff, admin, and tenant accounts, and is never returned by the API.
+
+**PaymentReceipt** (table `payment_receipt`): a read-only copy of tenant, unit, amount, payment date, due date, reference number, unique receipt number, and issue time. Its id is the original record id; it has no foreign key so the copy survives changes or deletion of the live record.
 
 ## Business rule and filter
 
@@ -56,20 +60,22 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 
 ## Roles
 
-| Action | USER | ADMIN |
-|---|---|---|
-| List, view, filter | Yes | Yes |
-| Create | Yes | Yes |
-| Update | Yes | Yes |
-| Delete | No (403) | Yes |
+| Action | USER (staff) | ADMIN | TENANT |
+|---|---|---|---|
+| List, view, filter live records | Yes | Yes | No |
+| Create | Yes | Yes | No |
+| Update live record | Yes | Yes | No |
+| Delete live record | No (403) | Yes | No |
+| View and print issued receipt | Yes | Yes | Own snapshots only |
+| Edit or delete issued receipt | No | No | No |
 
 No registration or account-management screen.
 
 ## Included
 
-- REST API with five operations and the unit filter.
+- REST API with CRUD operations, the unit filter, and immutable receipt snapshots.
 - H2 database, DTOs (with records), layered code.
-- HTTP Basic login, BCrypt, USER and ADMIN, CSRF enabled.
+- HTTP Basic login, BCrypt, USER, ADMIN and TENANT roles, CSRF enabled.
 - Bean Validation and a global exception handler.
 - A plain HTML/CSS/JS interface in Palette 2, working on desktop and mobile.
 - Ten executed checks, a Postman collection, a README, a 4 to 6 page write-up, and an AI-use note.
@@ -80,13 +86,13 @@ No registration or account-management screen.
 - Dashboards, reports, charts, pagination, audit trails, approval workflows.
 - Registration, password reset, account management, JWT, custom production login.
 - Deployment, backup and restore, performance tests, hardware integration.
-- Relationships between business tables, a second business entity, rent/water/electricity breakdowns, "due" or "overdue" tracking.
+- Business entities beyond the live record and its immutable receipt snapshot, rent/water/electricity breakdowns, "due" or "overdue" tracking.
 - A database migration tool. No H2 console.
 
 ## Demo data
 
 - Five to eight invented sample records, clearly labeled as demo data.
-- Two demo accounts, `staff` (USER) and `admin` (ADMIN), with demo-only passwords. The passwords are set at startup by the account seeding code (Phase 5) and listed in `README.md`.
+- Demo staff, admin, and tenant accounts with demo-only passwords. The passwords are set at startup by the account seeding code and listed in `README.md`.
 - H2 is in-memory, so **all data is lost when the app stops**. Sample records and accounts are recreated on each start by the seeding code.
 
 ## Schedule (team target: about 10 days)

@@ -12,10 +12,11 @@ Every team member's Claude session reads this file first. It is the single sourc
 ## 2. Academic restrictions (never break these)
 
 1. TENANT is a **record keeper**, not a payment system. It never moves money, never talks to GCash, Maya, banks or card gateways, and never collects card details.
-2. Use wording like "Payment record", "Record saved", "Recorded payment". Never write "Payment received", "Payment successful", or "Pay now".
-3. One main table (`rent_payment_record`) and one user table (`app_user`). No relationships between business tables.
-4. Excluded: dashboards, reports, pagination, audit trails, approval workflows, deployment, backups, benchmarks. Extra features earn no points and must not delay core work.
-5. Use invented sample data and demo-only credentials. Run the demo on localhost.
+2. The app may issue an "Official Receipt" as an immutable copy of staff-entered record details. It does not process or independently verify bank or e-wallet transfers. Never write "Payment received", "Payment successful", or "Pay now".
+3. Keep the live record (`rent_payment_record`), its immutable receipt snapshot (`payment_receipt`), and user table (`app_user`) separate. A receipt snapshot has no foreign key so it survives later record edits or deletion.
+4. Create the receipt snapshot in the same transaction as the live record. Never add receipt update or delete operations; tenants read only snapshots matching their name and room.
+5. Excluded: dashboards, reports, pagination, audit trails beyond the receipt copy, approval workflows, deployment, backups, benchmarks. Extra features earn no points and must not delay core work.
+6. Use invented sample data and demo-only credentials. Run the demo on localhost.
 
 ## 3. Architecture
 

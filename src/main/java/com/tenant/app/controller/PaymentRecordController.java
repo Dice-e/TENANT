@@ -3,6 +3,7 @@ package com.tenant.app.controller;
 import com.tenant.app.config.AppUserPrincipal;
 import com.tenant.app.dto.PaymentRecordRequest;
 import com.tenant.app.dto.PaymentRecordResponse;
+import com.tenant.app.dto.PaymentReceiptResponse;
 import com.tenant.app.service.PaymentRecordService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -44,6 +45,12 @@ public class PaymentRecordController {
     public PaymentRecordResponse getOne(@PathVariable Long id,
                                         @AuthenticationPrincipal AppUserPrincipal me) {
         return service.getById(id, me.scope());                                       // 200
+    }
+
+    @GetMapping("/{id}/receipt")
+    public PaymentReceiptResponse getReceipt(@PathVariable Long id,
+                                             @AuthenticationPrincipal AppUserPrincipal me) {
+        return service.getReceipt(id, me.scope());
     }
 
     @PostMapping

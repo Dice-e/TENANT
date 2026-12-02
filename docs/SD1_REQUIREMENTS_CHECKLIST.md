@@ -24,6 +24,7 @@ Status words: `Not started`, `In progress`, `Done (verified)`.
 | R14 | Individual contribution evidence (15 points) | `CONTRIBUTION_TRACKER.md`, PRs | all | PRs, reviews, Q and A readiness | Not started |
 | R15 | Payment processing excluded; no payment wording | wording rules in `CLAUDE.md`, UI text, README | 1 | UI and text audit | Not started |
 | R16 | Palette 2, responsive desktop and mobile, real API data (team design requirement, not an SD1 rule) | `static/**` | 1 | Screenshots at about 375px and 1280px | Not started |
+| R17 | Saving a record issues a separate, immutable receipt snapshot; tenant access stays scoped to its own name and unit | `entity/PaymentReceipt`, `PaymentRecordService`, receipt endpoint and UI | 1, 2, 3, 4 | Create receipt, edit/delete source record, confirm receipt unchanged and still visible to tenant | In progress |
 
 ## B. Guide details to confirm
 

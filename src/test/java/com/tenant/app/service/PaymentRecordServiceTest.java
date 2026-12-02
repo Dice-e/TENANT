@@ -10,10 +10,12 @@ import static org.mockito.Mockito.when;
 import com.tenant.app.dto.PaymentRecordRequest;
 import com.tenant.app.dto.PaymentRecordResponse;
 import com.tenant.app.dto.TenantScope;
+import com.tenant.app.entity.PaymentReceipt;
 import com.tenant.app.entity.RentPaymentRecord;
 import com.tenant.app.exception.DuplicateReferenceException;
 import com.tenant.app.exception.RecordNotFoundException;
 import com.tenant.app.repository.PaymentRecordRepository;
+import com.tenant.app.repository.PaymentReceiptRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -29,6 +31,9 @@ class PaymentRecordServiceTest {
 
     @Mock
     private PaymentRecordRepository repository;
+
+    @Mock
+    private PaymentReceiptRepository receiptRepository;
 
     @InjectMocks
     private PaymentRecordService service;
@@ -89,8 +94,8 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantListIsRestrictedToTheirOwnNameAndUnitWhateverFilterIsAsked() {
-        when(repository.findByTenantNameAndUnitNumber("Demo Tenant A", "1A"))
-                .thenReturn(java.util.List.of(existing("REF-1")));
+        when(receiptRepository.findByTenantNameAndUnitNumber("Demo Tenant A", "1A"))
+                .thenReturn(java.util.List.of(new PaymentReceipt(existing("REF-1"))));
 
         var result = service.list("3B", new TenantScope("Demo Tenant A", "1A"));
 
@@ -101,7 +106,7 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantAskingForAnotherUnitsRecordGetsNotFound() {
-        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));   // Demo Tenant A, unit 1A
+        when(receiptRepository.findById(5L)).thenReturn(Optional.of(new PaymentReceipt(existing("REF-1"))));
 
         assertThrows(RecordNotFoundException.class,
                 () -> service.getById(5L, new TenantScope("Demo Tenant D", "3B")));
@@ -109,7 +114,7 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantSharingARoomCannotReadAnotherTenantsRecord() {
-        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));   // Demo Tenant A, unit 1A
+        when(receiptRepository.findById(5L)).thenReturn(Optional.of(new PaymentReceipt(existing("REF-1"))));
 
         assertThrows(RecordNotFoundException.class,
                 () -> service.getById(5L, new TenantScope("Someone Else", "1A")));
@@ -117,7 +122,7 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantMayReadARecordInTheirOwnUnit() {
-        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));
+        when(receiptRepository.findById(5L)).thenReturn(Optional.of(new PaymentReceipt(existing("REF-1"))));
 
         assertEquals("REF-1", service.getById(5L, new TenantScope("Demo Tenant A", "1A")).referenceNumber());
     }

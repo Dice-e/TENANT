@@ -133,3 +133,11 @@ Saved at `postman/TENANT-API-Collection.json` by Member 6. Import it in Postman 
 ## 9. Frontend checks (not part of the ten, but needed)
 
 Member 1 records real results for: sign in, list, filter, add, edit, details, delete (ADMIN), delete (USER shows a clear message), a validation error, and the layout at about 375px and 1280px wide. Screenshots go in `docs/evidence/`.
+
+## 10. Receipt snapshot check (new feature; not yet run)
+
+1. As `staff`, create a record and note its generated id.
+2. GET `/api/payment-records/{id}/receipt`; confirm the response contains a receipt number, issue time, and the saved field values.
+3. Change the live record with PUT, then GET the receipt again; its values must be unchanged.
+4. Delete the live record as `admin`, then GET the receipt again; it must still be available.
+5. Sign in as the matching TENANT and confirm the receipt is listed and printable. A different TENANT must receive 404 for that receipt.

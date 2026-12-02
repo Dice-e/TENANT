@@ -268,10 +268,13 @@
         submit.disabled = true;
         submit.textContent = 'Saving…';
         try {
+            const editing = editingId !== null;
             const saved = editingId
                 ? await T.api.update(editingId, readForm())
                 : await T.api.create(readForm());
-            flash = { type: 'ok', text: 'Record saved.' };
+            flash = { type: 'ok', text: editing
+                ? 'Record updated. Its issued receipt copy is unchanged.'
+                : 'Record saved and official receipt issued.' };
             location.hash = '#record/' + saved.id;
         } catch (error) {
             showFormError(error);
@@ -308,28 +311,25 @@
         $('form-error').hidden = false;
     }
 
-    // ---------- Details (receipt-style) ----------
-    let currentRecord = null;
+    // ---------- Immutable receipt snapshot ----------
 
     async function showDetail(id) {
         show('detail', 'records');
         const list = $('detail-list');
         list.replaceChildren(el('p', { className: 'muted', text: 'Loading…' }));
-        $('detail-delete').hidden = true;
         try {
-            const record = await T.api.get(id);
-            currentRecord = record;
+            const receipt = await T.api.getReceipt(id);
             const row = (label, value, className) => el('div', {},
                 el('dt', { text: label }), el('dd', { className, text: value }));
             list.replaceChildren(
-                row('Reference number', record.referenceNumber),
-                row('Tenant', record.tenantName),
-                row('Unit', record.unitNumber),
-                row('Amount', money(record.amount), 'amount'),
-                row('Payment date', date(record.paymentDate)),
-                row('Next due date', record.dueDate ? date(record.dueDate) : 'Not set'));
-            $('detail-edit').href = '#edit/' + record.id;
-            $('detail-delete').hidden = !T.auth.isAdmin();   // the server still enforces ADMIN-only
+                row('Receipt number', receipt.receiptNumber),
+                row('Tenant', receipt.tenantName),
+                row('Unit', receipt.unitNumber),
+                row('Amount (PHP)', money(receipt.amount), 'amount'),
+                row('Payment date', date(receipt.paymentDate)),
+                row('Reference number', receipt.referenceNumber),
+                row('Next due date', receipt.dueDate ? date(receipt.dueDate) : 'Not set'),
+                row('Issued at', new Date(receipt.issuedAt).toLocaleString()));
         } catch (error) {
             list.replaceChildren();
             backToListWith(error);
@@ -348,9 +348,7 @@
         }
     }
 
-    $('detail-delete').addEventListener('click', () => {
-        if (currentRecord) deleteRecord(currentRecord, () => { flash = { type: 'ok', text: 'Record deleted.' }; location.hash = '#records'; });
-    });
+    $('receipt-print').addEventListener('click', () => window.print());
 
     // ---------- Router ----------
     function route() {
