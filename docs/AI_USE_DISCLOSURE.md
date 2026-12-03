@@ -8,6 +8,7 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 
 - **Claude** (by Anthropic), used as a coding mentor, code generator, debugger and documentation assistant.
 - **Codex** (OpenAI), used to implement the immutable receipt snapshot and update its API, frontend, and project documentation. This change has not yet been run or tested.
+- **Codex** (OpenAI), used to add tenant password change and admin tenant-password reset, including server-side role checks, BCrypt updates, frontend forms, and documentation. Compiled successfully; behavior not yet tested.
 
 ## 2. What Claude helped with (team level)
 
@@ -24,7 +25,7 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 
 **Who wrote what (important for grading):** because of the deadline, Member 1 wrote the code for the Member 3, 4, 5 and 6 areas together with Claude, instead of those members. Members 4, 5 and 6 have not yet written code of their own. This is stated openly here and in `CONTRIBUTION_TRACKER.md`. Each member must still be able to explain the part they are credited with; credit in the final write-up must match what each person really did and can defend.
 
-Member 1 should add this Codex-assisted receipt change to their individual note and review/explain it before submission.
+Member 1 should add the Codex-assisted receipt and password changes to their individual note and review/explain them before submission.
 
 Honest note: the planning and documentation drafts were produced by Claude and have **not** been run or verified as code. Anything that says "unverified" in those documents (for example the CSRF token method) was only confirmed if the later sections of this file say so.
 

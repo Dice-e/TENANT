@@ -68,14 +68,17 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 | Delete live record | No (403) | Yes | No |
 | View and print issued receipt | Yes | Yes | Own snapshots only |
 | Edit or delete issued receipt | No | No | No |
+| Change own password | No | No | Yes |
+| Reset a tenant password | No | Yes | No |
 
-No registration or account-management screen.
+No registration screen or general account-management screen.
 
 ## Included
 
 - REST API with CRUD operations, the unit filter, and immutable receipt snapshots.
 - H2 database, DTOs (with records), layered code.
 - HTTP Basic login, BCrypt, USER, ADMIN and TENANT roles, CSRF enabled.
+- Tenants can change their own password; admins can set a temporary tenant password for account recovery. Plaintext passwords are never stored or returned.
 - Bean Validation and a global exception handler.
 - A plain HTML/CSS/JS interface in Palette 2, working on desktop and mobile.
 - Ten executed checks, a Postman collection, a README, a 4 to 6 page write-up, and an AI-use note.
@@ -84,7 +87,7 @@ No registration or account-management screen.
 
 - Any real or simulated payment processing and any payment-method selection.
 - Dashboards, reports, charts, pagination, audit trails, approval workflows.
-- Registration, password reset, account management, JWT, custom production login.
+- Registration, staff password changes, email or phone recovery, JWT, custom production login.
 - Deployment, backup and restore, performance tests, hardware integration.
 - Business entities beyond the live record and its immutable receipt snapshot, rent/water/electricity breakdowns, "due" or "overdue" tracking.
 - A database migration tool. No H2 console.

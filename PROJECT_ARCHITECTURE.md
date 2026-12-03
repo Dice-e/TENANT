@@ -51,13 +51,13 @@ Example: `POST /api/payment-records`
 | (root) | `TenantApplication` (`@SpringBootApplication`, `main`) | 1 |
 | `entity` | `RentPaymentRecord`, `PaymentReceipt` | 2 |
 | `entity` | `AppUser` | 5 |
-| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse`, `PaymentReceiptResponse` (records) | 2 |
+| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse`, `PaymentReceiptResponse`, password request records | 2 |
 | `repository` | `PaymentRecordRepository`, `PaymentReceiptRepository` (no receipt update/delete methods) | 2 |
 | `repository` | `AppUserRepository` | 5 |
-| `service` | `PaymentRecordService`, sample-data seeder | 3 |
-| `controller` | `PaymentRecordController` | 4 |
+| `service` | `PaymentRecordService`, `PasswordService`, sample-data seeder | 3, 5 |
+| `controller` | `PaymentRecordController`, `PasswordController` | 4, 5 |
 | `config` | `SecurityConfig`, `DbUserDetailsService`, `DemoAccountSeeder`, `MeController` (`/api/me`) | 5 |
-| `exception` | `RecordNotFoundException`, `DuplicateReferenceException`, `GlobalExceptionHandler` | 6 |
+| `exception` | Record and password exceptions, `GlobalExceptionHandler` | 5, 6 |
 | `resources` | `application.properties` | 1 |
 | `resources/static` | `index.html`, `css/tenant.css`, `js/api.js`, `js/auth.js`, `js/ui.js`, `js/app.js` | 1 |
 | `postman` | `TENANT-API-Collection.json` | 6 |
@@ -104,8 +104,9 @@ The request has no `id` (the client must not choose it). The response adds it. F
 
 Follows Chapter 4, Codes 4.9 and 4.10.
 
-- `authorizeHttpRequests`: `DELETE /api/**` needs `ADMIN`, then `anyRequest().authenticated()`. Order matters because the first match wins.
+- `authorizeHttpRequests`: `DELETE /api/**` needs `ADMIN`; tenant own-password change needs `TENANT`; `/api/admin/**` needs `ADMIN`; then the remaining write and authentication rules apply. Order matters because the first match wins.
 - `httpBasic` with defaults, `BCryptPasswordEncoder` bean, CSRF **left enabled**.
+- Tenant password changes verify the current password; ADMIN can reset TENANT passwords. Both routes enforce role access and store BCrypt hashes only.
 - `DbUserDetailsService` loads `AppUser` by username and builds the user with `.roles(role)`.
 - `DemoAccountSeeder` (a `CommandLineRunner`) creates `staff` (USER) and `admin` (ADMIN) at startup and encodes their passwords with the encoder, so no hash is stored in source.
 

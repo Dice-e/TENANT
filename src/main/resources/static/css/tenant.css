@@ -202,7 +202,7 @@ a.btn.secondary.small:hover { background: var(--deep); }
 
 /* Sign-in: glass card on a deep raspberry wall (the photo in the design is replaced by a flat wall;
    drop a licensed photo at img/room.jpg and add it as background-image if the team wants it). */
-body.signed-out { background: var(--wall) url('../img/room.jpg') center / cover no-repeat fixed; min-height: 100vh; }
+body.signed-out { background: var(--wall) url('../img/background.jpg') center / cover no-repeat fixed; min-height: 100vh; }
 body.signed-out .band, body.signed-out .nav { display: none; }
 body.signed-out .shell { display: block; }
 body.signed-out .page { max-width: 420px; margin: 0 auto; padding: 8vh 16px 24px; }

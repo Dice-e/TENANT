@@ -29,6 +29,9 @@
             me = info;
             return info;
         },
+        replacePassword(password) {
+            authHeader = basic(me.username, password);
+        },
         signOut() {
             authHeader = null;
             me = null;

@@ -4,7 +4,8 @@
 
     const { el, money, date, message, clearMessage, confirmDelete } = T.ui;
     const $ = id => document.getElementById(id);
-    const VIEWS = ['signin', 'home', 'records', 'form', 'detail'];
+    const validPassphrase = value => /^[\x20-\x7E]{15,72}$/.test(value);
+    const VIEWS = ['signin', 'home', 'records', 'form', 'detail', 'password', 'tenant-password'];
     const FIELDS = ['tenantName', 'unitNumber', 'amount', 'paymentDate', 'referenceNumber', 'dueDate'];
 
     let unitFilter = '';
@@ -31,6 +32,8 @@
         }
         // Tenants are read-only: hide the write controls. Hiding is a convenience; the server enforces it.
         document.querySelectorAll('.staff-only').forEach(node => { node.hidden = signedIn && T.auth.isTenant(); });
+        document.querySelectorAll('.tenant-only').forEach(node => { node.hidden = !signedIn || !T.auth.isTenant(); });
+        document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !signedIn || !T.auth.isAdmin(); });
     }
 
     /** One place decides what each failure looks like on screen. */
@@ -68,6 +71,56 @@
         updateWho();
         clearMessage();
         show('signin');
+    });
+
+    $('password-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const currentPassword = $('current-password').value;
+        const newPassword = $('new-password').value;
+        const error = $('password-error');
+        error.hidden = true;
+        if (!currentPassword || !validPassphrase(newPassword)) {
+            error.textContent = 'Enter your current password and a passphrase of 15 to 72 characters.';
+            error.hidden = false;
+            return;
+        }
+        if (newPassword !== $('confirm-password').value) {
+            error.textContent = 'The new passphrases do not match.';
+            error.hidden = false;
+            return;
+        }
+        try {
+            await T.api.changePassword({ currentPassword, newPassword });
+            T.auth.replacePassword(newPassword);
+            $('password-form').reset();
+            message('ok', 'Password changed. Keep your passphrase private.');
+        } catch (failure) {
+            const fieldMessage = failure.fields && failure.fields.currentPassword;
+            error.textContent = fieldMessage || failure.message;
+            error.hidden = false;
+        }
+    });
+
+    $('tenant-password-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const error = $('tenant-password-error');
+        error.hidden = true;
+        if (!$('tenant-username').value.trim() || !validPassphrase($('temporary-password').value)) {
+            error.textContent = 'Enter the tenant username and a temporary passphrase of 15 to 72 characters.';
+            error.hidden = false;
+            return;
+        }
+        try {
+            await T.api.resetTenantPassword({
+                username: $('tenant-username').value.trim(),
+                temporaryPassword: $('temporary-password').value,
+            });
+            $('tenant-password-form').reset();
+            message('ok', 'Tenant password reset. Give the temporary passphrase to the tenant privately.');
+        } catch (failure) {
+            error.textContent = failure.message;
+            error.hidden = false;
+        }
     });
 
     // ---------- Records list ----------
@@ -359,6 +412,8 @@
             case 'new': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(null); break;
             case 'edit': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(arg); break;
             case 'record': showDetail(arg); break;
+            case 'password': if (T.auth.isTenant()) show('password', 'password'); else location.hash = '#home'; break;
+            case 'tenant-password': if (T.auth.isAdmin()) show('tenant-password', 'tenant-password'); else location.hash = '#home'; break;
             default: show('home', 'home');
         }
     }

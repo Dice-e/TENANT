@@ -12,7 +12,9 @@ Status column: **tested** = seen working against the running app on 2026-11-30 (
 | POST | `/api/payment-records` | USER, ADMIN | 201 + generated id | 400, 401, 403 (CSRF), 409 | 201 and 409 tested; 400 not run |
 | PUT | `/api/payment-records/{id}` | USER, ADMIN | 200 | 400, 401, 403 (CSRF), 404, 409 | 409 tested; 200 own-reference not confirmed |
 | DELETE | `/api/payment-records/{id}` | ADMIN only | 204 | 401, 403, 404 | USER 403 tested; ADMIN delete tested in browser |
-| GET | `/api/me` | USER, ADMIN | 200 `{username, role}` | 401 | tested (used by sign-in) |
+| GET | `/api/me` | USER, ADMIN, TENANT | 200 `{username, role}` | 401 | tested (used by sign-in) |
+| PUT | `/api/me/password` | TENANT only | 204 | 400, 401, 403 (CSRF) | not run |
+| PUT | `/api/admin/tenant-password` | ADMIN only | 204 | 400, 401, 403 (role or CSRF), 404 | not run |
 
 ## Request body (POST and PUT)
 
@@ -51,6 +53,9 @@ Example shape (illustrative; not yet observed from a run):
 | GET list | 200, only immutable receipt copies whose tenantName and unitNumber equal the account's own name and room (any `?unitNumber=` is ignored) |
 | GET one / receipt | 200 for own snapshot; **404** for anyone else's (same as a missing receipt) |
 | POST, PUT, DELETE | **403** (role refusal; the CSRF token must still be valid) |
+| PUT own password | 204 on success; 400 for invalid current password or passphrase |
+
+Passphrases must contain 15 to 72 printable ASCII characters. Admin password reset accepts only a TENANT username; it stores a hash and never returns the temporary passphrase.
 
 ## Error bodies
 

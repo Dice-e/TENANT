@@ -59,11 +59,11 @@ Error bodies follow Chapter 4 (Code 4.14): a field-to-message map for 400, a pla
 
 - HTTP Basic, users loaded from the `app_user` table, passwords stored as BCrypt hashes.
 - Roles are stored as `"USER"`, `"ADMIN"` and `"TENANT"` (no `ROLE_` prefix); `.roles(...)` adds the prefix.
-- `TENANT` (added with the teacher's approval): signs in with tenant name as username and room number as password, is read-only, and only sees records with its own name and room (other records give 404). `AppUser.unitNumber` is a plain value, not a foreign key, so rule 2.3 still holds. The weak password is acceptable only for a localhost demo and must be stated in the write-up.
-- Rule order matters (first match wins): `DELETE /api/**` needs ADMIN, then `anyRequest().authenticated()`.
+- `TENANT` signs in with tenant name as username, is read-only, and only sees records with its own name and room (other records give 404). Tenants can change their own password; ADMIN can reset a tenant password to a temporary passphrase. Unit-number demo passwords are weak and acceptable only for localhost.
+- Rule order matters (first match wins): record deletes and tenant password resets are ADMIN-only; `/api/me/password` is TENANT-only; the existing record writes are USER/ADMIN-only; then authenticated reads apply.
 - CSRF stays **enabled**. Write requests (POST, PUT, DELETE) need a valid token. The token method is chosen in Phase 5 and must be tested before being documented as working.
 - The USER delete test must use a valid CSRF token so the 403 proves a **role** denial.
-- Never put plaintext passwords or hashes in source, API responses, logs or `localStorage`. Demo passwords are encoded at startup.
+- Never put plaintext passwords or hashes in source, API responses, logs or `localStorage`. Demo passwords are encoded at startup. New passphrases must be 15 to 72 printable ASCII characters.
 
 ## 6. Coding standards
 

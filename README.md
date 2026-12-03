@@ -13,6 +13,7 @@ Last updated: 2026-12-03. "Seen running" means someone ran it on a laptop and sa
 | Area | Status |
 |---|---|
 | Official receipt snapshots | Implemented in this branch; not yet run or tested |
+| Tenant password change and admin tenant reset | Implemented and compiled; behavior not yet tested |
 | Documentation and member guides | Written |
 | Backend: entity, DTOs, repository, validation, error handler | Seen running (app starts, tables created, validation messages seen) |
 | Backend: service with unique-reference rule | Seen running; 6 Mockito unit tests passed |
@@ -45,7 +46,7 @@ Java 17, Spring Boot 3.x, Maven, Spring Data JPA, Spring Security (HTTP Basic, B
 | `Demo Tenant A` | `1A` | TENANT (unit 1A) | No |
 | `Demo Tenant D` | `3B` | TENANT (unit 3B) | No |
 
-A TENANT signs in with their **name** as the username and their **room number** as the password. A tenant can only view and print receipt snapshots issued to their own name and room; those copies remain available even if the live record changes or is deleted. Tenants cannot create, edit or delete records. This is a deliberately weak demo credential (a room number is easy to guess), accepted by the teacher for a localhost demo with read-only access; it is not suitable for real use.
+A TENANT signs in with their **name** as the username and the seeded **room number** as the initial demo password. Tenants can change their own password to a passphrase of 15 to 72 characters. An admin can reset a tenant password by setting a temporary passphrase and giving it to the tenant privately. Tenants can only view and print receipt snapshots issued to their own name and room; they cannot create, edit or delete payment records. Room-number passwords are weak and suitable only for this localhost demo.
 
 These are invented demo credentials for localhost only. Never reuse them anywhere real.
 
@@ -62,6 +63,8 @@ Base path `/api/payment-records`. Filter: `?unitNumber=3B`.
 | GET | `/api/payment-records` | 200 | USER, ADMIN; TENANT sees their issued snapshots |
 | GET | `/api/payment-records/{id}` | 200 | USER, ADMIN; TENANT sees their snapshot |
 | GET | `/api/payment-records/{id}/receipt` | 200 immutable receipt snapshot | USER, ADMIN, matching TENANT |
+| PUT | `/api/me/password` | 204 | TENANT changes their own password |
+| PUT | `/api/admin/tenant-password` | 204 | ADMIN resets a TENANT password |
 | POST | `/api/payment-records` | 201 | USER, ADMIN |
 | PUT | `/api/payment-records/{id}` | 200 | USER, ADMIN |
 | DELETE | `/api/payment-records/{id}` | 204 | ADMIN only |
