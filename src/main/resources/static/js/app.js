@@ -4,7 +4,8 @@
 
     const { el, money, date, message, clearMessage, confirmDelete } = T.ui;
     const $ = id => document.getElementById(id);
-    const VIEWS = ['signin', 'home', 'records', 'form', 'detail'];
+    const validPassphrase = value => /^[\x20-\x7E]{15,72}$/.test(value);
+    const VIEWS = ['signin', 'home', 'records', 'form', 'detail', 'password', 'tenant-password'];
     const FIELDS = ['tenantName', 'unitNumber', 'amount', 'paymentDate', 'referenceNumber', 'dueDate'];
 
     let unitFilter = '';
@@ -13,6 +14,7 @@
 
     function show(name, navPage) {
         VIEWS.forEach(v => { $('view-' + v).hidden = v !== name; });
+        document.body.classList.toggle('signed-out', name === 'signin');
         document.querySelectorAll('.nav-link').forEach(link => {
             if (link.dataset.page === navPage) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
@@ -24,9 +26,14 @@
     function updateWho() {
         const signedIn = T.auth.isSignedIn();
         $('who').hidden = !signedIn;
-        if (signedIn) $('who-text').textContent = 'Signed in as ' + T.auth.me().username + ' (' + T.auth.me().role + ')';
+        if (signedIn) {
+            const roleName = { USER: 'Staff', ADMIN: 'Admin', TENANT: 'Tenant' }[T.auth.me().role] || T.auth.me().role;
+            $('who-text').replaceChildren(el('strong', { text: T.auth.me().username }), el('span', { text: '(' + roleName + ')' }));
+        }
         // Tenants are read-only: hide the write controls. Hiding is a convenience; the server enforces it.
         document.querySelectorAll('.staff-only').forEach(node => { node.hidden = signedIn && T.auth.isTenant(); });
+        document.querySelectorAll('.tenant-only').forEach(node => { node.hidden = !signedIn || !T.auth.isTenant(); });
+        document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !signedIn || !T.auth.isAdmin(); });
     }
 
     /** One place decides what each failure looks like on screen. */
@@ -66,12 +73,62 @@
         show('signin');
     });
 
+    $('password-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const currentPassword = $('current-password').value;
+        const newPassword = $('new-password').value;
+        const error = $('password-error');
+        error.hidden = true;
+        if (!currentPassword || !validPassphrase(newPassword)) {
+            error.textContent = 'Enter your current password and a passphrase of 15 to 72 characters.';
+            error.hidden = false;
+            return;
+        }
+        if (newPassword !== $('confirm-password').value) {
+            error.textContent = 'The new passphrases do not match.';
+            error.hidden = false;
+            return;
+        }
+        try {
+            await T.api.changePassword({ currentPassword, newPassword });
+            T.auth.replacePassword(newPassword);
+            $('password-form').reset();
+            message('ok', 'Password changed. Keep your passphrase private.');
+        } catch (failure) {
+            const fieldMessage = failure.fields && failure.fields.currentPassword;
+            error.textContent = fieldMessage || failure.message;
+            error.hidden = false;
+        }
+    });
+
+    $('tenant-password-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const error = $('tenant-password-error');
+        error.hidden = true;
+        if (!$('tenant-username').value.trim() || !validPassphrase($('temporary-password').value)) {
+            error.textContent = 'Enter the tenant username and a temporary passphrase of 15 to 72 characters.';
+            error.hidden = false;
+            return;
+        }
+        try {
+            await T.api.resetTenantPassword({
+                username: $('tenant-username').value.trim(),
+                temporaryPassword: $('temporary-password').value,
+            });
+            $('tenant-password-form').reset();
+            message('ok', 'Tenant password reset. Give the temporary passphrase to the tenant privately.');
+        } catch (failure) {
+            error.textContent = failure.message;
+            error.hidden = false;
+        }
+    });
+
     // ---------- Records list ----------
     function viewButton(label, href, record) {
         return el('a', { className: 'btn secondary small', href, 'aria-label': label + ' ' + record.referenceNumber, text: label });
     }
     function actionButtons(record) {
-        const buttons = [viewButton('View', '#record/' + record.id, record)];
+        const buttons = [viewButton('Print record copy', '#record/' + record.id, record)];
         if (!T.auth.isTenant()) buttons.push(viewButton('Edit', '#edit/' + record.id, record));
         if (T.auth.isAdmin()) {
             buttons.push(el('button', {
@@ -94,7 +151,8 @@
         try {
             const records = await T.api.list(unitFilter);
             if (token !== loadToken) return;
-            renderRecords(records);
+            loaded = records;
+            renderRecords();
         } catch (error) {
             if (token !== loadToken) return;
             if (error.status === 401) { handleError(error); return; }
@@ -104,41 +162,91 @@
         }
     }
 
-    function renderRecords(records) {
+    // ---------- Due status (worked out from the record's own due date; nothing is invented) ----------
+    function todayIso() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    /** 'upcoming' (due date today or later), 'past' (due date has passed) or 'none' (no due date set). */
+    function dueStatus(record) {
+        if (!record.dueDate) return 'none';
+        return record.dueDate >= todayIso() ? 'upcoming' : 'past';
+    }
+    const STATUS_TEXT = { upcoming: 'Upcoming', past: 'Past due date', none: 'Not set' };
+    function statusChip(record) {
+        const status = dueStatus(record);
+        return el('span', { className: 'chip ' + status, text: STATUS_TEXT[status] });
+    }
+
+    let loaded = [];   // what the server last sent; search and status filter work on this list
+
+    function matchesSearch(record, words) {
+        const hay = [record.referenceNumber, record.tenantName, record.unitNumber,
+            record.paymentDate, date(record.paymentDate), record.dueDate || '', record.dueDate ? date(record.dueDate) : '']
+            .join(' ').toLowerCase();
+        return words.every(word => hay.includes(word));
+    }
+
+    function renderSummary() {
+        const total = loaded.reduce((sum, r) => sum + Number(r.amount), 0);
+        $('sum-total').textContent = money(total);
+        $('sum-upcoming').textContent = loaded.filter(r => dueStatus(r) === 'upcoming').length;
+        $('sum-past').textContent = loaded.filter(r => dueStatus(r) === 'past').length;
+    }
+
+    function renderRecords() {
         const state = $('records-state');
         const body = $('records-body');
         const cards = $('records-cards');
         body.replaceChildren();
         cards.replaceChildren();
-        if (records.length === 0) {
+        renderSummary();
+        const words = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const status = $('status-filter').value;
+        const records = loaded.filter(r => matchesSearch(r, words) && (!status || dueStatus(r) === status));
+        if (loaded.length === 0) {
             state.className = 'state';
             state.textContent = unitFilter
                 ? 'No payment records for unit ' + unitFilter + '.'
-                : 'No payment records yet. Use "New record" to add one.';
+                : 'No payment records yet. Use "New payment record" to add one.';
+            $('records-table-wrap').hidden = true;
+            cards.hidden = true;
             return;
         }
+        if (records.length === 0) {
+            state.className = 'state';
+            state.textContent = 'No records match your search or status filter.';
+            $('records-table-wrap').hidden = true;
+            cards.hidden = true;
+            return;
+        }
+        state.className = 'state';
         state.textContent = records.length + (records.length === 1 ? ' record' : ' records') +
             (unitFilter ? ' for unit ' + unitFilter : '');
         records.forEach(record => {
             body.append(el('tr', {},
+                el('td', { text: date(record.paymentDate) }),
                 el('th', { scope: 'row', text: record.referenceNumber }),
                 el('td', { text: record.tenantName }),
                 el('td', { text: record.unitNumber }),
-                el('td', { className: 'num', text: money(record.amount) }),
-                el('td', { text: date(record.paymentDate) }),
                 el('td', { text: record.dueDate ? date(record.dueDate) : '—' }),
+                el('td', {}, statusChip(record)),
+                el('td', { className: 'num', text: money(record.amount) }),
                 el('td', {}, el('div', { className: 'row-actions' }, actionButtons(record)))));
             cards.append(el('li', { className: 'rec-card' },
                 el('h3', { text: record.referenceNumber }),
                 el('p', { text: record.tenantName + ' · Unit ' + record.unitNumber }),
                 el('p', { className: 'amount', text: money(record.amount) }),
-                el('p', { className: 'muted', text: date(record.paymentDate) }),
-                el('p', { className: 'muted', text: 'Next due: ' + (record.dueDate ? date(record.dueDate) : 'not set') }),
+                el('p', { className: 'muted', text: 'Paid ' + date(record.paymentDate) }),
+                el('p', { className: 'muted' }, 'Next due: ' + (record.dueDate ? date(record.dueDate) : 'not set') + ' ', statusChip(record)),
                 el('div', { className: 'actions' }, actionButtons(record))));
         });
         $('records-table-wrap').hidden = false;
         cards.hidden = false;
     }
+
+    $('search').addEventListener('input', renderRecords);
+    $('status-filter').addEventListener('change', renderRecords);
 
     $('filter-form').addEventListener('submit', event => {
         event.preventDefault();
@@ -213,10 +321,11 @@
         submit.disabled = true;
         submit.textContent = 'Saving…';
         try {
+            const editing = editingId !== null;
             const saved = editingId
                 ? await T.api.update(editingId, readForm())
                 : await T.api.create(readForm());
-            flash = { type: 'ok', text: 'Record saved.' };
+            flash = { type: 'ok', text: editing ? 'Record updated.' : 'Record saved.' };
             location.hash = '#record/' + saved.id;
         } catch (error) {
             showFormError(error);
@@ -253,28 +362,24 @@
         $('form-error').hidden = false;
     }
 
-    // ---------- Details (receipt-style) ----------
-    let currentRecord = null;
+    // ---------- Printable record copy ----------
 
     async function showDetail(id) {
         show('detail', 'records');
         const list = $('detail-list');
         list.replaceChildren(el('p', { className: 'muted', text: 'Loading…' }));
-        $('detail-delete').hidden = true;
         try {
             const record = await T.api.get(id);
-            currentRecord = record;
             const row = (label, value, className) => el('div', {},
                 el('dt', { text: label }), el('dd', { className, text: value }));
             list.replaceChildren(
-                row('Reference number', record.referenceNumber),
+                row('Copy number', 'REC-' + String(record.id).padStart(6, '0')),
                 row('Tenant', record.tenantName),
                 row('Unit', record.unitNumber),
-                row('Amount', money(record.amount), 'amount'),
+                row('Amount (PHP)', money(record.amount), 'amount'),
                 row('Payment date', date(record.paymentDate)),
+                row('Reference number', record.referenceNumber),
                 row('Next due date', record.dueDate ? date(record.dueDate) : 'Not set'));
-            $('detail-edit').href = '#edit/' + record.id;
-            $('detail-delete').hidden = !T.auth.isAdmin();   // the server still enforces ADMIN-only
         } catch (error) {
             list.replaceChildren();
             backToListWith(error);
@@ -293,9 +398,7 @@
         }
     }
 
-    $('detail-delete').addEventListener('click', () => {
-        if (currentRecord) deleteRecord(currentRecord, () => { flash = { type: 'ok', text: 'Record deleted.' }; location.hash = '#records'; });
-    });
+    $('receipt-print').addEventListener('click', () => window.print());
 
     // ---------- Router ----------
     function route() {
@@ -306,6 +409,8 @@
             case 'new': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(null); break;
             case 'edit': if (T.auth.isTenant()) { location.hash = '#records'; } else showForm(arg); break;
             case 'record': showDetail(arg); break;
+            case 'password': if (T.auth.isTenant()) show('password', 'password'); else location.hash = '#home'; break;
+            case 'tenant-password': if (T.auth.isAdmin()) show('tenant-password', 'tenant-password'); else location.hash = '#home'; break;
             default: show('home', 'home');
         }
     }

@@ -28,6 +28,23 @@ Status codes confirmed by the Postman run: create 201; list, get, filter, update
 
 In a narrow browser window (about 340 px wide) the page showed record cards and a bottom tab bar (Home, Payment records, New record). On a wide window it showed the sidebar and the table. Screenshots kept by Member 1.
 
+## Password management (reported by Member 1)
+
+| Check | Result | Note |
+|---|---|---|
+| Tenant changes password | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Short passphrase is refused | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Admin resets tenant password | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Old password `1A` stops working after change | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Wrong current password is rejected | Not run | Awaiting Member 1 |
+| Reset endpoint rejects staff | Not run | Awaiting Member 1 |
+| Reset endpoint rejects tenant | Not run | Awaiting Member 1 |
+| Name/unit-based passphrases | Not run | Awaiting Member 1 |
+
+## Current tenant records and password feature (Codex verification)
+
+On 2026-12-03, `mvn test` passed in a fresh Git worktree at commit `eb0e3b3`: **12 tests passed, 0 failures, 0 errors**. This is a fresh local worktree, not a clone from GitHub; the push was blocked by the configured proxy, so the GitHub branch was not verified.
+
 ## Tenant sign-in and due date (added 2026-11-30)
 
 Status: **generated and inspected only. Not yet compiled or run with Spring.** Nothing below is a Pass until Member 1 runs it.

@@ -89,19 +89,22 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantListIsRestrictedToTheirOwnNameAndUnitWhateverFilterIsAsked() {
+        RentPaymentRecord current = existing("REF-1");
+        current.setDueDate(LocalDate.of(2026, 12, 1));
         when(repository.findByTenantNameAndUnitNumber("Demo Tenant A", "1A"))
-                .thenReturn(java.util.List.of(existing("REF-1")));
+                .thenReturn(java.util.List.of(current));
 
         var result = service.list("3B", new TenantScope("Demo Tenant A", "1A"));
 
         assertEquals(1, result.size());
+        assertEquals(LocalDate.of(2026, 12, 1), result.get(0).dueDate());
         verify(repository, never()).findAll();
         verify(repository, never()).findByUnitNumber("3B");
     }
 
     @Test
     void tenantAskingForAnotherUnitsRecordGetsNotFound() {
-        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));   // Demo Tenant A, unit 1A
+        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));
 
         assertThrows(RecordNotFoundException.class,
                 () -> service.getById(5L, new TenantScope("Demo Tenant D", "3B")));
@@ -109,7 +112,7 @@ class PaymentRecordServiceTest {
 
     @Test
     void tenantSharingARoomCannotReadAnotherTenantsRecord() {
-        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));   // Demo Tenant A, unit 1A
+        when(repository.findById(5L)).thenReturn(Optional.of(existing("REF-1")));
 
         assertThrows(RecordNotFoundException.class,
                 () -> service.getById(5L, new TenantScope("Someone Else", "1A")));

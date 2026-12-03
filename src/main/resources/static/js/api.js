@@ -25,8 +25,7 @@
             return new ApiError(401, 'Wrong username or password, or you are signed out.');
         }
         if (status === 403) {
-            return new ApiError(403, 'The server refused this action (403). Only an ADMIN can delete records, ' +
-                'and every save or delete also needs a valid CSRF token.');
+            return new ApiError(403, 'The server refused this action (403). Check your role and make sure the request has a valid CSRF token.');
         }
         if ((status === 404 || status === 409) && typeof data === 'string' && data) {
             return new ApiError(status, data);
@@ -77,5 +76,7 @@
         create: record => request('POST', BASE, record),
         update: (id, record) => request('PUT', BASE + '/' + encodeURIComponent(id), record),
         remove: id => request('DELETE', BASE + '/' + encodeURIComponent(id)),
+        changePassword: password => request('PUT', '/api/me/password', password),
+        resetTenantPassword: reset => request('PUT', '/api/admin/tenant-password', reset),
     };
 })(window.Tenant = window.Tenant || {});

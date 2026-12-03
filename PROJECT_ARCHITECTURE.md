@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md: How TENANT is built
 
-Status: **design only**. No code has been written, compiled or run yet. Items marked *unverified* must be tested before anyone calls them working.
+Status: architecture reference. See `docs/API_ENDPOINTS.md` and `docs/evidence/CHECK-RESULTS.md` for verification status.
 
 ## 1. Big picture
 
@@ -39,8 +39,8 @@ Example: `POST /api/payment-records`
 4. `@Valid` checks the request DTO. Failure becomes **400** through the exception handler.
 5. The controller calls `PaymentRecordService.create(request)`.
 6. The service checks `existsByReferenceNumber`. A duplicate throws `DuplicateReferenceException` and becomes **409**.
-7. The service builds a `RentPaymentRecord` entity and calls `repository.save(...)`.
-8. Hibernate writes a row to H2 and the generated ID comes back.
+7. The service saves the `RentPaymentRecord`.
+8. Hibernate writes the row to H2.
 9. The service converts the entity to `PaymentRecordResponse`. The controller wraps it in **201 Created**.
 10. Jackson turns the response record into JSON.
 
@@ -51,13 +51,13 @@ Example: `POST /api/payment-records`
 | (root) | `TenantApplication` (`@SpringBootApplication`, `main`) | 1 |
 | `entity` | `RentPaymentRecord` | 2 |
 | `entity` | `AppUser` | 5 |
-| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse` (records) | 2 |
+| `dto` | `PaymentRecordRequest`, `PaymentRecordResponse`, password request records | 2 |
 | `repository` | `PaymentRecordRepository` | 2 |
 | `repository` | `AppUserRepository` | 5 |
-| `service` | `PaymentRecordService`, sample-data seeder | 3 |
-| `controller` | `PaymentRecordController` | 4 |
+| `service` | `PaymentRecordService`, `PasswordService`, sample-data seeder | 3, 5 |
+| `controller` | `PaymentRecordController`, `PasswordController` | 4, 5 |
 | `config` | `SecurityConfig`, `DbUserDetailsService`, `DemoAccountSeeder`, `MeController` (`/api/me`) | 5 |
-| `exception` | `RecordNotFoundException`, `DuplicateReferenceException`, `GlobalExceptionHandler` | 6 |
+| `exception` | Record and password exceptions, `GlobalExceptionHandler` | 5, 6 |
 | `resources` | `application.properties` | 1 |
 | `resources/static` | `index.html`, `css/tenant.css`, `js/api.js`, `js/auth.js`, `js/ui.js`, `js/app.js` | 1 |
 | `postman` | `TENANT-API-Collection.json` | 6 |
@@ -79,7 +79,7 @@ Example: `POST /api/payment-records`
 
 The database unique constraint is a last line of defense. The friendly 409 comes from the service check.
 
-**app_user**: `id`, `username` (unique), `password_hash`, `role` (`"USER"` or `"ADMIN"`). No relationship to the payment table.
+**app_user**: `id`, `username` (unique), `password_hash`, `role` (`"USER"`, `"ADMIN"`, or `"TENANT"`).
 
 ## 5. DTOs
 
@@ -102,8 +102,9 @@ The request has no `id` (the client must not choose it). The response adds it. F
 
 Follows Chapter 4, Codes 4.9 and 4.10.
 
-- `authorizeHttpRequests`: `DELETE /api/**` needs `ADMIN`, then `anyRequest().authenticated()`. Order matters because the first match wins.
+- `authorizeHttpRequests`: `DELETE /api/**` needs `ADMIN`; tenant own-password change needs `TENANT`; `/api/admin/**` needs `ADMIN`; then the remaining write and authentication rules apply. Order matters because the first match wins.
 - `httpBasic` with defaults, `BCryptPasswordEncoder` bean, CSRF **left enabled**.
+- Tenant password changes verify the current password; ADMIN can reset TENANT passwords. Both routes enforce role access and store BCrypt hashes only.
 - `DbUserDetailsService` loads `AppUser` by username and builds the user with `.roles(role)`.
 - `DemoAccountSeeder` (a `CommandLineRunner`) creates `staff` (USER) and `admin` (ADMIN) at startup and encodes their passwords with the encoder, so no hash is stored in source.
 

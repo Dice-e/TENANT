@@ -4,14 +4,15 @@ A Software Development 1 (SD1) final project by a six-member team.
 
 TENANT helps a small, **fictional** rental organization (Sampaguita Apartments) keep rent **payment records** in one place. Staff can add, view, search by unit, and correct records. Only an admin can delete.
 
-> **Records only.** TENANT does not process payments. It never moves money, never connects to GCash, Maya, banks or cards, and never claims a payment was received. It stores what a staff member typed in. See `PROJECT_SCOPE.md`.
+> **Records and print view.** TENANT does not process payments or verify bank and e-wallet transfers. The details screen offers a receipt-style print view of the current saved record. It says "Not an official receipt. Demo record only."
 
 ## Project status
 
-Last updated: 2026-11-30. "Seen running" means someone ran it on a laptop and saw the result (details in `docs/evidence/CHECK-RESULTS.md`).
+Last updated: 2026-12-03. "Seen running" means someone ran it on a laptop and saw the result (details in `docs/evidence/CHECK-RESULTS.md`).
 
 | Area | Status |
 |---|---|
+| Current tenant records, password change/reset, and print view | `mvn test` passed in a fresh local Git worktree (12 tests); GitHub push/fresh clone pending |
 | Documentation and member guides | Written |
 | Backend: entity, DTOs, repository, validation, error handler | Seen running (app starts, tables created, validation messages seen) |
 | Backend: service with unique-reference rule | Seen running; 6 Mockito unit tests passed |
@@ -21,7 +22,7 @@ Last updated: 2026-11-30. "Seen running" means someone ran it on a laptop and sa
 | `TenantApplicationTests` (context load) | Run: context started, exit code 0 |
 | Write-up, final evidence screenshots | Not done |
 
-The code for the service, controller, security and validation parts was written by Member 1 with Claude (see `docs/AI_USE_DISCLOSURE.md`). It is on branch `feature/member-01-complete-backend` (PR #38) until merged into `develop`.
+The service, controller, security and validation code was written by Member 1 with Claude and is merged into `develop` (PR #38; see `docs/AI_USE_DISCLOSURE.md`).
 
 ## What it uses
 
@@ -44,7 +45,7 @@ Java 17, Spring Boot 3.x, Maven, Spring Data JPA, Spring Security (HTTP Basic, B
 | `Demo Tenant A` | `1A` | TENANT (unit 1A) | No |
 | `Demo Tenant D` | `3B` | TENANT (unit 3B) | No |
 
-A TENANT signs in with their **name** as the username and their **room number** as the password. A tenant can only **view** records that carry their own name and room, and sees the next due date. Tenants cannot create, edit or delete. This is a deliberately weak demo credential (a room number is easy to guess), accepted by the teacher for a localhost demo with read-only access; it is not suitable for real use.
+A TENANT signs in with their **name** as the username and the seeded **room number** as the initial demo password. Tenants can change their own password to a passphrase of 15 to 72 characters. An admin can reset a tenant password by setting a temporary passphrase and giving it to the tenant privately. Tenants can view only current records matching their own name and unit; they cannot create, edit or delete payment records. Room-number passwords are weak and suitable only for this localhost demo.
 
 These are invented demo credentials for localhost only. Never reuse them anywhere real.
 
@@ -58,13 +59,15 @@ Base path `/api/payment-records`. Filter: `?unitNumber=3B`.
 
 | Method | Path | Success | Who |
 |---|---|---|---|
-| GET | `/api/payment-records` | 200 | USER, ADMIN |
-| GET | `/api/payment-records/{id}` | 200 | USER, ADMIN |
+| GET | `/api/payment-records` | 200 | USER, ADMIN; TENANT sees current records matching their name and unit |
+| GET | `/api/payment-records/{id}` | 200 | USER, ADMIN; TENANT sees a matching current record |
+| PUT | `/api/me/password` | 204 | TENANT changes their own password |
+| PUT | `/api/admin/tenant-password` | 204 | ADMIN resets a TENANT password |
 | POST | `/api/payment-records` | 201 | USER, ADMIN |
 | PUT | `/api/payment-records/{id}` | 200 | USER, ADMIN |
 | DELETE | `/api/payment-records/{id}` | 204 | ADMIN only |
 
-Errors: 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 duplicate reference number. Write requests also need a valid CSRF token; the browser method is tested; see `docs/API_TESTING_GUIDE.md` section 4.
+The detail screen provides a print-only, receipt-style copy of the current record with a short record-derived copy number. It is not an official receipt. Errors: 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 duplicate reference number. Write requests also need a valid CSRF token; see `docs/API_TESTING_GUIDE.md` section 4.
 
 ## Repository map
 

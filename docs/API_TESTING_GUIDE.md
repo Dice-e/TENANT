@@ -133,3 +133,10 @@ Saved at `postman/TENANT-API-Collection.json` by Member 6. Import it in Postman 
 ## 9. Frontend checks (not part of the ten, but needed)
 
 Member 1 records real results for: sign in, list, filter, add, edit, details, delete (ADMIN), delete (USER shows a clear message), a validation error, and the layout at about 375px and 1280px wide. Screenshots go in `docs/evidence/`.
+
+## 10. Tenant current-record and print-view checks
+
+1. As `staff`, update a tenant record's due date.
+2. Sign in as that tenant and confirm the list shows the updated due date and correct due-status chip.
+3. Open the record copy. Confirm it shows the current record values, a short `REC-` copy number, and "Not an official receipt. Demo record only."
+4. Confirm the tenant cannot view another name/unit combination (the API returns 404).
