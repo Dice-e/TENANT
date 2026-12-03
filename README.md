@@ -12,8 +12,7 @@ Last updated: 2026-12-03. "Seen running" means someone ran it on a laptop and sa
 
 | Area | Status |
 |---|---|
-| Receipt-style print view and current tenant records | Fresh-clone verification pending |
-| Tenant current records, password change/reset, and print view | Fresh-clone verification pending |
+| Current tenant records, password change/reset, and print view | `mvn test` passed in a fresh local Git worktree (12 tests); GitHub push/fresh clone pending |
 | Documentation and member guides | Written |
 | Backend: entity, DTOs, repository, validation, error handler | Seen running (app starts, tables created, validation messages seen) |
 | Backend: service with unique-reference rule | Seen running; 6 Mockito unit tests passed |
