@@ -15,6 +15,7 @@ This is the short proposal the SD1 guide asks for, kept in the repository so the
 - **Users:**
   - **Staff (role USER):** front-desk or office staff who record and correct payment entries.
   - **Admin (role ADMIN):** the property manager, who can do everything staff can, plus delete records.
+  - **Tenant (role TENANT):** can view their own current payment records and due dates, and print a receipt-style copy.
 
 ## Problem
 
@@ -22,9 +23,9 @@ Rent payment details are kept in scattered notebooks, chat messages and spreadsh
 
 ## Intended benefit
 
-One place to add, view, search by unit, correct, and (for admins) remove rent payment records, with one rule that stops duplicate reference numbers.
+One place to add, view, search by unit, correct, and (for admins) remove rent payment records, while letting tenants see their current records and due dates.
 
-## Important limitation: records only
+## Record and payment limitations
 
 TENANT does **not** process payments. The SD1 guide lists payments as not required, so TENANT only keeps a **record** that a staff member typed in.
 
@@ -32,7 +33,7 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 - It never connects to GCash, Maya, a bank or a card gateway.
 - It never collects card or e-wallet details.
 - It never says a payment was received or successful. The UI says "Record saved".
-- The record-details screen is receipt-*style* only. It carries the note "Not an official receipt. Demo record only."
+- The record detail screen offers a receipt-style print view of the current saved record with the note "Not an official receipt. Demo record only."
 
 ## Main record
 
@@ -47,7 +48,7 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 | paymentDate | date, required | Date written on the record |
 | referenceNumber | text, required, **unique** | The unique business value |
 
-**AppUser** (table `app_user`): id, username, passwordHash, role. It exists only for login, is seeded with two demo accounts, and is never returned by the API.
+**AppUser** (table `app_user`): id, username, passwordHash, role. It exists only for login, is seeded with demo staff, admin, and tenant accounts, and is never returned by the API.
 
 ## Business rule and filter
 
@@ -56,20 +57,24 @@ TENANT does **not** process payments. The SD1 guide lists payments as not requir
 
 ## Roles
 
-| Action | USER | ADMIN |
-|---|---|---|
-| List, view, filter | Yes | Yes |
-| Create | Yes | Yes |
-| Update | Yes | Yes |
-| Delete | No (403) | Yes |
+| Action | USER (staff) | ADMIN | TENANT |
+|---|---|---|---|
+| List, view, filter live records | Yes | Yes | Own name and unit only |
+| Create | Yes | Yes | No |
+| Update live record | Yes | Yes | No |
+| Delete live record | No (403) | Yes | No |
+| Print receipt-style copy | Yes | Yes | Own current record only |
+| Change own password | No | No | Yes |
+| Reset a tenant password | No | Yes | No |
 
-No registration or account-management screen.
+No registration screen or general account-management screen.
 
 ## Included
 
-- REST API with five operations and the unit filter.
+- REST API with CRUD operations and the unit filter.
 - H2 database, DTOs (with records), layered code.
-- HTTP Basic login, BCrypt, USER and ADMIN, CSRF enabled.
+- HTTP Basic login, BCrypt, USER, ADMIN and TENANT roles, CSRF enabled.
+- Tenants can change their own password; admins can set a temporary tenant password for account recovery. Plaintext passwords are never stored or returned.
 - Bean Validation and a global exception handler.
 - A plain HTML/CSS/JS interface in Palette 2, working on desktop and mobile.
 - Ten executed checks, a Postman collection, a README, a 4 to 6 page write-up, and an AI-use note.
@@ -78,15 +83,15 @@ No registration or account-management screen.
 
 - Any real or simulated payment processing and any payment-method selection.
 - Dashboards, reports, charts, pagination, audit trails, approval workflows.
-- Registration, password reset, account management, JWT, custom production login.
+- Registration, staff password changes, email or phone recovery, JWT, custom production login.
 - Deployment, backup and restore, performance tests, hardware integration.
-- Relationships between business tables, a second business entity, rent/water/electricity breakdowns, "due" or "overdue" tracking.
+- A second business entity, rent/water/electricity breakdowns, "due" or "overdue" tracking.
 - A database migration tool. No H2 console.
 
 ## Demo data
 
 - Five to eight invented sample records, clearly labeled as demo data.
-- Two demo accounts, `staff` (USER) and `admin` (ADMIN), with demo-only passwords. The passwords are set at startup by the account seeding code (Phase 5) and listed in `README.md`.
+- Demo staff, admin, and tenant accounts with demo-only passwords. The passwords are set at startup by the account seeding code and listed in `README.md`.
 - H2 is in-memory, so **all data is lost when the app stops**. Sample records and accounts are recreated on each start by the seeding code.
 
 ## Schedule (team target: about 10 days)

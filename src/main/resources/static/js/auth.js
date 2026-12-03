@@ -19,6 +19,8 @@
         me: () => me,
         isSignedIn: () => authHeader !== null,
         /** The server decides the role. The Delete button is hidden for USER, but the server enforces it. */
+        /** A TENANT can only view their own records. The server enforces this too. */
+        isTenant: () => me !== null && me.role === 'TENANT',
         isAdmin: () => me !== null && me.role === 'ADMIN',
         async signIn(username, password) {
             const candidate = basic(username, password);
@@ -26,6 +28,9 @@
             authHeader = candidate;
             me = info;
             return info;
+        },
+        replacePassword(password) {
+            authHeader = basic(me.username, password);
         },
         signOut() {
             authHeader = null;

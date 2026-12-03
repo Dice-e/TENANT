@@ -66,6 +66,8 @@ The first run downloads libraries and can take a few minutes. You are done when 
 |---|---|---|
 | `staff` | `staff123` | USER |
 | `admin` | `admin123` | ADMIN |
+| `Demo Tenant A` | `1A` | TENANT (view own records only) |
+| `Demo Tenant D` | `3B` | TENANT (view own records only) |
 
 (Available after Member 5's seeder is merged.) These are demo-only. Sample records are created by Member 3's seeder at each start.
 

@@ -1,5 +1,6 @@
 package com.tenant.app.controller;
 
+import com.tenant.app.config.AppUserPrincipal;
 import com.tenant.app.dto.PaymentRecordRequest;
 import com.tenant.app.dto.PaymentRecordResponse;
 import com.tenant.app.service.PaymentRecordService;
@@ -7,6 +8,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,13 +35,15 @@ public class PaymentRecordController {
     }
 
     @GetMapping
-    public List<PaymentRecordResponse> list(@RequestParam(required = false) String unitNumber) {
-        return service.list(unitNumber);                                                // 200
+    public List<PaymentRecordResponse> list(@RequestParam(required = false) String unitNumber,
+                                            @AuthenticationPrincipal AppUserPrincipal me) {
+        return service.list(unitNumber, me.scope());                                 // 200
     }
 
     @GetMapping("/{id}")
-    public PaymentRecordResponse getOne(@PathVariable Long id) {
-        return service.getById(id);                                                     // 200
+    public PaymentRecordResponse getOne(@PathVariable Long id,
+                                        @AuthenticationPrincipal AppUserPrincipal me) {
+        return service.getById(id, me.scope());                                       // 200
     }
 
     @PostMapping

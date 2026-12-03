@@ -27,3 +27,32 @@ Status codes confirmed by the Postman run: create 201; list, get, filter, update
 ## Responsive layout (seen by Member 1, 2026-11-30)
 
 In a narrow browser window (about 340 px wide) the page showed record cards and a bottom tab bar (Home, Payment records, New record). On a wide window it showed the sidebar and the table. Screenshots kept by Member 1.
+
+## Password management (reported by Member 1)
+
+| Check | Result | Note |
+|---|---|---|
+| Tenant changes password | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Short passphrase is refused | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Admin resets tenant password | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Old password `1A` stops working after change | Pass (reported) | Member 1 says it worked on their device; no saved evidence supplied |
+| Wrong current password is rejected | Not run | Awaiting Member 1 |
+| Reset endpoint rejects staff | Not run | Awaiting Member 1 |
+| Reset endpoint rejects tenant | Not run | Awaiting Member 1 |
+| Name/unit-based passphrases | Not run | Awaiting Member 1 |
+
+## Current tenant records and password feature (Codex verification)
+
+On 2026-12-03, `mvn test` passed in a fresh Git worktree at commit `eb0e3b3`: **12 tests passed, 0 failures, 0 errors**. This is a fresh local worktree, not a clone from GitHub; the push was blocked by the configured proxy, so the GitHub branch was not verified.
+
+## Tenant sign-in and due date (added 2026-11-30)
+
+Status: **generated and inspected only. Not yet compiled or run with Spring.** Nothing below is a Pass until Member 1 runs it.
+
+| Check | Expected | Actual | Result |
+|---|---|---|---|
+| Frontend against a stand-in server (Playwright, not the real API) | 40 checks, including tenant sees only own name and room, no write buttons, due date shown | 40 of 40 passed on the stand-in; this proves the page logic only | Pass (stand-in only) |
+| `mvn test` (adds 4 tenant and due-date unit tests) | all tests pass | not run | Not run |
+| `mvn spring-boot:run`, sign in as `Demo Tenant A` / `1A` | list shows only DEMO-0001 with due date 2026-12-01 | not run | Not run |
+| Postman 11a to 11d (tenant list, create 403, other tenant 404, delete 403) | 200, 403, 404, 403 | not run | Not run |
+| Postman 1 (staff create now sends `dueDate`) | 201 and `dueDate` returned | not run | Not run |

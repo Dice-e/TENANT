@@ -2,7 +2,8 @@ package com.tenant.app.config;
 
 import com.tenant.app.entity.AppUser;
 import com.tenant.app.repository.AppUserRepository;
-import org.springframework.security.core.userdetails.User;
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,9 +26,8 @@ public class DbUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         AppUser user = repository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return User.withUsername(user.getUsername())
-                .password(user.getPasswordHash())   // already hashed
-                .roles(user.getRole())              // "ADMIN" becomes the authority ROLE_ADMIN
-                .build();
+        // "ADMIN" becomes the authority ROLE_ADMIN, "TENANT" becomes ROLE_TENANT.
+        return new AppUserPrincipal(user.getUsername(), user.getPasswordHash(),
+                List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole())), user.getUnitNumber());
     }
 }

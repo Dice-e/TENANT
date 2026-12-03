@@ -26,7 +26,10 @@ public class AppUser {
     private String passwordHash;     // BCrypt hash, never the real password
 
     @Column(nullable = false, length = 20)
-    private String role;             // "USER" or "ADMIN" (no ROLE_ prefix)
+    private String role;             // "USER", "ADMIN" or "TENANT" (no ROLE_ prefix)
+
+    @Column(length = 20)
+    private String unitNumber;       // only for TENANT accounts: the one room they may see (a plain value, not a relationship)
 
     protected AppUser() { }          // JPA needs a no-argument constructor
 
@@ -34,6 +37,11 @@ public class AppUser {
         this.username = username;
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    public AppUser(String username, String passwordHash, String role, String unitNumber) {
+        this(username, passwordHash, role);
+        this.unitNumber = unitNumber;
     }
 
     public Long getId() {
@@ -48,7 +56,15 @@ public class AppUser {
         return passwordHash;
     }
 
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public String getRole() {
         return role;
+    }
+
+    public String getUnitNumber() {
+        return unitNumber;
     }
 }

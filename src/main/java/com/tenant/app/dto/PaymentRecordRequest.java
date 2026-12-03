@@ -28,4 +28,6 @@ public record PaymentRecordRequest(
 
         @NotBlank(message = "Reference number is required")
         @Size(max = 50, message = "Reference number must be at most 50 characters")
-        String referenceNumber) { }
+        String referenceNumber,
+
+        LocalDate dueDate) { }   // optional: the date the next rent is due

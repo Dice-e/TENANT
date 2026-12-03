@@ -12,7 +12,7 @@ Every team member's Claude session reads this file first. It is the single sourc
 ## 2. Academic restrictions (never break these)
 
 1. TENANT is a **record keeper**, not a payment system. It never moves money, never talks to GCash, Maya, banks or card gateways, and never collects card details.
-2. Use wording like "Payment record", "Record saved", "Recorded payment". Never write "Payment received", "Payment successful", or "Pay now".
+2. Use wording like "Payment record", "Record saved", "Recorded payment". Never write "Payment received", "Payment successful", or "Pay now". A receipt-style print view must say "Not an official receipt. Demo record only."
 3. One main table (`rent_payment_record`) and one user table (`app_user`). No relationships between business tables.
 4. Excluded: dashboards, reports, pagination, audit trails, approval workflows, deployment, backups, benchmarks. Extra features earn no points and must not delay core work.
 5. Use invented sample data and demo-only credentials. Run the demo on localhost.
@@ -57,11 +57,12 @@ Error bodies follow Chapter 4 (Code 4.14): a field-to-message map for 400, a pla
 ## 5. Security rules
 
 - HTTP Basic, users loaded from the `app_user` table, passwords stored as BCrypt hashes.
-- Roles are stored as `"USER"` and `"ADMIN"` (no `ROLE_` prefix); `.roles(...)` adds the prefix.
-- Rule order matters (first match wins): `DELETE /api/**` needs ADMIN, then `anyRequest().authenticated()`.
+- Roles are stored as `"USER"`, `"ADMIN"` and `"TENANT"` (no `ROLE_` prefix); `.roles(...)` adds the prefix.
+- `TENANT` signs in with tenant name as username, is read-only, and only sees current records with its own name and room (other records give 404). Tenants can change their own password; ADMIN can reset a tenant password to a temporary passphrase. Unit-number demo passwords are weak and acceptable only for localhost.
+- Rule order matters (first match wins): record deletes and tenant password resets are ADMIN-only; `/api/me/password` is TENANT-only; the existing record writes are USER/ADMIN-only; then authenticated reads apply.
 - CSRF stays **enabled**. Write requests (POST, PUT, DELETE) need a valid token. The token method is chosen in Phase 5 and must be tested before being documented as working.
 - The USER delete test must use a valid CSRF token so the 403 proves a **role** denial.
-- Never put plaintext passwords or hashes in source, API responses, logs or `localStorage`. Demo passwords are encoded at startup.
+- Never put plaintext passwords or hashes in source, API responses, logs or `localStorage`. Demo passwords are encoded at startup. New passphrases must be 15 to 72 printable ASCII characters.
 
 ## 6. Coding standards
 
@@ -86,7 +87,9 @@ Error bodies follow Chapter 4 (Code 4.14): a field-to-message map for 400, a pla
 | `--ok-bg` / `--ok-ink` | #CFE3E8 / #0A5568 | Success chips |
 | `--err-bg` / `--err-ink` | #F0D3DA / #7A1F33 | Error chips |
 
-- Font: Inter. Touch targets at least 44px. Visible focus states. Labels on every input.
+- Layout follows the team's Canva design ("Tenant Portal"): teal header with a darker sub-band and user box, icon sidebar, three summary cards, search box and status filter, banded table with filled chips, glass sign-in card on the room photo. Font is Times New Roman (system font, as in that design); no web font.
+- Summary cards, status chips and the status filter are worked out from the records on screen and each record's `dueDate` (Upcoming, Past due date, Not set). They are never typed in by hand. Left out on purpose because the system does not store or process them (rule 2): payment method (GCash, PayPal, Maya), Completed/Cancelled status, "Retry or Appeal", "Get Help".
+- Touch targets at least 44px. Visible focus states. Labels on every input.
 - Needed states: loading, empty, error, success, field validation, confirm before delete.
 - Desktop: sidebar plus table. Mobile: bottom tab bar plus record cards. Do not just shrink the desktop layout.
 - No fake counts, ratings or statistics. No decorative charts, random gradients or empty icons.

@@ -21,6 +21,16 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(CurrentPasswordMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleCurrentPasswordMismatch(CurrentPasswordMismatchException ex) {
+        return ResponseEntity.badRequest().body(Map.of("currentPassword", ex.getMessage()));
+    }
+
+    @ExceptionHandler(TenantAccountNotFoundException.class)
+    public ResponseEntity<String> handleTenantNotFound(TenantAccountNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
     // Thrown by Spring when @Valid finds a bad request DTO, before the controller method runs.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
