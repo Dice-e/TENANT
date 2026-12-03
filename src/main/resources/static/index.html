@@ -53,7 +53,7 @@
                 </div>
                 <button class="btn wide" type="submit">Sign in</button>
             </form>
-            <p class="hint">Use the username and password given to you. Tenants can view their own receipt copies only.</p>
+            <p class="hint">Use the username and password given to you. Tenants can view their own current payment records.</p>
         </section>
 
         <!-- Home -->
@@ -167,13 +167,13 @@
             </form>
         </section>
 
-        <!-- Immutable receipt snapshot -->
+        <!-- Receipt-style, print-only view of the current record -->
         <section class="card view" id="view-detail" hidden>
-            <h2 tabindex="-1">Sampaguita Apartments · Official Receipt</h2>
-            <p class="muted">This uneditable copy reflects details entered by staff. Later edits to the payment record will not change it; TENANT does not independently verify bank or e-wallet transfers.</p>
+            <h2 tabindex="-1">Sampaguita Apartments · Payment record copy</h2>
+            <p class="muted">Receipt-style print view of the current saved record. Not an official receipt. Demo record only.</p>
             <dl class="receipt" id="detail-list"></dl>
             <p class="actions">
-                <button class="btn" type="button" id="receipt-print">Print receipt</button>
+                <button class="btn" type="button" id="receipt-print">Print record copy</button>
                 <a class="btn secondary" href="#records">Back to records</a>
             </p>
         </section>

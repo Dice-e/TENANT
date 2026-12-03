@@ -12,11 +12,10 @@ Every team member's Claude session reads this file first. It is the single sourc
 ## 2. Academic restrictions (never break these)
 
 1. TENANT is a **record keeper**, not a payment system. It never moves money, never talks to GCash, Maya, banks or card gateways, and never collects card details.
-2. The app may issue an "Official Receipt" as an immutable copy of staff-entered record details. It does not process or independently verify bank or e-wallet transfers. Never write "Payment received", "Payment successful", or "Pay now".
-3. Keep the live record (`rent_payment_record`), its immutable receipt snapshot (`payment_receipt`), and user table (`app_user`) separate. A receipt snapshot has no foreign key so it survives later record edits or deletion.
-4. Create the receipt snapshot in the same transaction as the live record. Never add receipt update or delete operations; tenants read only snapshots matching their name and room.
-5. Excluded: dashboards, reports, pagination, audit trails beyond the receipt copy, approval workflows, deployment, backups, benchmarks. Extra features earn no points and must not delay core work.
-6. Use invented sample data and demo-only credentials. Run the demo on localhost.
+2. Use wording like "Payment record", "Record saved", "Recorded payment". Never write "Payment received", "Payment successful", or "Pay now". A receipt-style print view must say "Not an official receipt. Demo record only."
+3. One main table (`rent_payment_record`) and one user table (`app_user`). No relationships between business tables.
+4. Excluded: dashboards, reports, pagination, audit trails, approval workflows, deployment, backups, benchmarks. Extra features earn no points and must not delay core work.
+5. Use invented sample data and demo-only credentials. Run the demo on localhost.
 
 ## 3. Architecture
 
@@ -59,7 +58,7 @@ Error bodies follow Chapter 4 (Code 4.14): a field-to-message map for 400, a pla
 
 - HTTP Basic, users loaded from the `app_user` table, passwords stored as BCrypt hashes.
 - Roles are stored as `"USER"`, `"ADMIN"` and `"TENANT"` (no `ROLE_` prefix); `.roles(...)` adds the prefix.
-- `TENANT` signs in with tenant name as username, is read-only, and only sees records with its own name and room (other records give 404). Tenants can change their own password; ADMIN can reset a tenant password to a temporary passphrase. Unit-number demo passwords are weak and acceptable only for localhost.
+- `TENANT` signs in with tenant name as username, is read-only, and only sees current records with its own name and room (other records give 404). Tenants can change their own password; ADMIN can reset a tenant password to a temporary passphrase. Unit-number demo passwords are weak and acceptable only for localhost.
 - Rule order matters (first match wins): record deletes and tenant password resets are ADMIN-only; `/api/me/password` is TENANT-only; the existing record writes are USER/ADMIN-only; then authenticated reads apply.
 - CSRF stays **enabled**. Write requests (POST, PUT, DELETE) need a valid token. The token method is chosen in Phase 5 and must be tested before being documented as working.
 - The USER delete test must use a valid CSRF token so the 403 proves a **role** denial.

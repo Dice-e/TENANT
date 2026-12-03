@@ -128,7 +128,7 @@
         return el('a', { className: 'btn secondary small', href, 'aria-label': label + ' ' + record.referenceNumber, text: label });
     }
     function actionButtons(record) {
-        const buttons = [viewButton('View receipt', '#record/' + record.id, record)];
+        const buttons = [viewButton('Print record copy', '#record/' + record.id, record)];
         if (!T.auth.isTenant()) buttons.push(viewButton('Edit', '#edit/' + record.id, record));
         if (T.auth.isAdmin()) {
             buttons.push(el('button', {
@@ -325,9 +325,7 @@
             const saved = editingId
                 ? await T.api.update(editingId, readForm())
                 : await T.api.create(readForm());
-            flash = { type: 'ok', text: editing
-                ? 'Record updated. Its issued receipt copy is unchanged.'
-                : 'Record saved and official receipt issued.' };
+            flash = { type: 'ok', text: editing ? 'Record updated.' : 'Record saved.' };
             location.hash = '#record/' + saved.id;
         } catch (error) {
             showFormError(error);
@@ -364,25 +362,24 @@
         $('form-error').hidden = false;
     }
 
-    // ---------- Immutable receipt snapshot ----------
+    // ---------- Printable record copy ----------
 
     async function showDetail(id) {
         show('detail', 'records');
         const list = $('detail-list');
         list.replaceChildren(el('p', { className: 'muted', text: 'Loading…' }));
         try {
-            const receipt = await T.api.getReceipt(id);
+            const record = await T.api.get(id);
             const row = (label, value, className) => el('div', {},
                 el('dt', { text: label }), el('dd', { className, text: value }));
             list.replaceChildren(
-                row('Receipt number', receipt.receiptNumber),
-                row('Tenant', receipt.tenantName),
-                row('Unit', receipt.unitNumber),
-                row('Amount (PHP)', money(receipt.amount), 'amount'),
-                row('Payment date', date(receipt.paymentDate)),
-                row('Reference number', receipt.referenceNumber),
-                row('Next due date', receipt.dueDate ? date(receipt.dueDate) : 'Not set'),
-                row('Issued at', new Date(receipt.issuedAt).toLocaleString()));
+                row('Copy number', 'REC-' + String(record.id).padStart(6, '0')),
+                row('Tenant', record.tenantName),
+                row('Unit', record.unitNumber),
+                row('Amount (PHP)', money(record.amount), 'amount'),
+                row('Payment date', date(record.paymentDate)),
+                row('Reference number', record.referenceNumber),
+                row('Next due date', record.dueDate ? date(record.dueDate) : 'Not set'));
         } catch (error) {
             list.replaceChildren();
             backToListWith(error);

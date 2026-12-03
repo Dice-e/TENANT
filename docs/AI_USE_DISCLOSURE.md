@@ -7,8 +7,7 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 ## 1. Tool used
 
 - **Claude** (by Anthropic), used as a coding mentor, code generator, debugger and documentation assistant.
-- **Codex** (OpenAI), used to implement the immutable receipt snapshot and update its API, frontend, and project documentation. This change has not yet been run or tested.
-- **Codex** (OpenAI), used to add tenant password change and admin tenant-password reset, including server-side role checks, BCrypt updates, frontend forms, and documentation. Compiled successfully; behavior not yet tested.
+- **Codex** (OpenAI), used to change tenant record reads to current live records, provide a receipt-style print view with a short record-derived copy number, remove the snapshot table, update password management, and revise project documentation. Fresh-clone verification is pending.
 
 ## 2. What Claude helped with (team level)
 
@@ -19,13 +18,13 @@ The SD1 guide allows AI help. AI use does not reduce the grade. What matters is 
 | Backend code | Wrote the service (update, get, delete, duplicate rule), seeders, controller, security configuration, validation annotations and extra error handlers; extended Members 2, 3 and 6 files | Member 1 (ran the app; see section 4) |
 | Frontend code | Wrote the Palette 2 HTML, CSS and JavaScript connected to the API | Member 1 (used it in the browser) |
 | Tenant sign-in and due date (added after the first review) | Wrote the optional `dueDate`, the read-only TENANT role (name and room number sign-in, scoped to its own name and room), the frontend changes, tests and Postman requests | Member 1 (not yet compiled or run with Spring; see `docs/evidence/CHECK-RESULTS.md`) |
-| Receipt snapshots | Added a separate read-only snapshot created with each saved record; added scoped receipt reads and printing; documented the behavior | Member 1 to review; not yet compiled or run |
+| Tenant records and print view | Changed tenant reads to current records scoped by name and unit; added a print-only view labeled "Not an official receipt. Demo record only." | Member 1 to review; fresh-clone verification pending |
 | Test ideas and Postman collection | Wrote the Mockito service tests and the Postman collection | Mockito tests run by Member 1 (6 passed); Postman collection not yet run |
 | Debugging | Fixed a test race and a missing-file 401 (`/error` was not permitted) | Member 1 |
 
 **Who wrote what (important for grading):** because of the deadline, Member 1 wrote the code for the Member 3, 4, 5 and 6 areas together with Claude, instead of those members. Members 4, 5 and 6 have not yet written code of their own. This is stated openly here and in `CONTRIBUTION_TRACKER.md`. Each member must still be able to explain the part they are credited with; credit in the final write-up must match what each person really did and can defend.
 
-Member 1 should add the Codex-assisted receipt and password changes to their individual note and review/explain them before submission.
+Member 1 should add the Codex-assisted tenant-read, print-view and password changes to their individual note and review/explain them before submission.
 
 Honest note: the planning and documentation drafts were produced by Claude and have **not** been run or verified as code. Anything that says "unverified" in those documents (for example the CSRF token method) was only confirmed if the later sections of this file say so.
 
