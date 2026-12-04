@@ -18,7 +18,7 @@ Run on 2026-11-30, app started from IntelliJ (Java 26 runtime, Spring Boot 3.5.1
 
 Service unit tests (`PaymentRecordServiceTest`, Mockito, run from IntelliJ 2026-11-30): **6 tests passed, 6 total, 2 sec 220 ms, exit code 0**. Covers: create rejects duplicate; update keeps its own reference; update rejects another record's reference; update of missing id gives 404 before the duplicate check; get and delete of missing id give 404. Red console text was only Mockito/JDK 26 agent warnings.
 `TenantApplicationTests` (full Spring context load, run from IntelliJ 2026-11-30 10:11): context started in 5.113 s (both tables created, security wired, 2 demo accounts and 6 sample records seeded); process finished with exit code 0. The IntelliJ results panel was not captured, only the console log.
-Postman collection (`postman/TENANT-API-Collection.json`), run with Postman Collection Runner on 2026-11-30 at 10:09 against the freshly restarted app: **16 requests, Passed 16, Failed 0, Errors 0** (4 s 473 ms, average response 207 ms). The Console showed `X-XSRF-TOKEN header added` before each write request, so the 403 on request 9 (DELETE as `staff`) is a role refusal, not a missing token.
+Postman collection (`../../postman/TENANT-API-Collection.json`), run with Postman Collection Runner on 2026-11-30 at 10:09 against the freshly restarted app: **16 requests, Passed 16, Failed 0, Errors 0** (4 s 473 ms, average response 207 ms). The Console showed `X-XSRF-TOKEN header added` before each write request, so the 403 on request 9 (DELETE as `staff`) is a role refusal, not a missing token.
 
 History, kept honestly: the first runs (7 passed, 9 failed) returned 403 on every write because the script could not read the cookie; the passing 403 shown for request 9 in that run was **not** valid evidence for that reason. The script was changed to save the token from the `Set-Cookie` header of request 0, and the full run then passed.
 
@@ -56,3 +56,22 @@ Status: **generated and inspected only. Not yet compiled or run with Spring.** N
 | `mvn spring-boot:run`, sign in as `Demo Tenant A` / `1A` | list shows only DEMO-0001 with due date 2026-12-01 | not run | Not run |
 | Postman 11a to 11d (tenant list, create 403, other tenant 404, delete 403) | 200, 403, 404, 403 | not run | Not run |
 | Postman 1 (staff create now sends `dueDate`) | 201 and `dueDate` returned | not run | Not run |
+
+## Rerun on latest main (2026-12-04)
+
+Postman Collection Runner at 08:42, app freshly restarted: 22 tests, 22 passed, 0 failed, 0 errors. An earlier run at 08:39 had 17 passed and 5 failed (tenant requests returned 401). It passed after restarting the app; the likely cause was a tenant password changed during manual testing. Screenshots are in `2026-12-04`.
+
+| Check | Expected | Actual | Result | Screenshot |
+|---|---|---|---|---|
+| 1. Create valid record | 201 + generated id | 201, id 7, due date 2026-12-05 returned | Pass | check01 |
+| 2. List, get, filter | 200 + matching data | 200 for list, get id 7 and filter 9Z; matching record | Pass | check02a, 02b, 02c |
+| 3. Update, same reference | 200; later GET shows change | 200; amount 1000 to 2000, PM-001 kept; later GET shows 2000. The request sent no due date, so it became null | Pass | check03, 03-09-10 |
+| 4. Delete as ADMIN | 204; then 404 | 204; then 404 "Payment record with id 7 not found" | Pass | check04a, 04b |
+| 5. Invalid input | 400 + message | 400; messages for amount, tenant name, payment date | Pass | check05 |
+| 6. Nonexistent id | 404 + message | 404 "Payment record with id 99999 not found" | Pass | check06 |
+| 7. Duplicate on create and update | 409; data unchanged | 409 for PM-001 (create) and DEMO-0001 (update); later GET shows id 7 still PM-001 | Pass | check07a, 07b, 03-09-10 |
+| 8. No or wrong credentials | 401 | 401 for both | Pass | check08a, 08b |
+| 9. DELETE as USER | 403; record remains | 403; later GET still returns id 7 | Pass | check09, 03-09-10 |
+| 10. Separate fetch after create | Stored record returned | Separate GET returned id 7 with 200 | Pass | check02b, 03-09-10 |
+
+Tenant requests 11a to 11d also passed in the same run.
